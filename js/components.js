@@ -166,6 +166,7 @@
   /* ---------- Main tabs ---------- */
 
   const TAB_DEFS = [
+    { id: "plan", label: "Plan", icon: "landmark" },
     { id: "itinerary", label: "Itinerary", icon: "calendar" },
     { id: "restaurants", label: "Restaurants", icon: "food" },
     { id: "hotels", label: "Hotels", icon: "hotel" }
@@ -193,6 +194,44 @@
       );
     });
     return nav;
+  }
+
+  /* ---------- Trip overview ---------- */
+
+  function renderPlan(days) {
+    const list = U.el("ol", { class: "plan-grid" });
+    days.forEach(function (day) {
+      const dayLabel = "Day " + day.dayNumber;
+      const overview = day.overview || {};
+      const briefing = day.briefing || {};
+      const date = U.formatDateLong(day.date);
+      const card = U.el("li", { class: "plan-card" }, [
+        U.el("div", { class: "plan-card-meta" }, [
+          U.el("span", { class: "plan-day" }, [dayLabel]),
+          date ? U.el("time", { datetime: day.date }, [date]) : null
+        ].filter(Boolean)),
+        U.el("h3", { class: "plan-card-title" }, [overview.title || briefing.title || dayLabel])
+      ]);
+
+      if (overview.stops && overview.stops.length) {
+        const stops = U.el("ul", { class: "plan-stops" });
+        overview.stops.forEach(function (stop) {
+          stops.appendChild(U.el("li", {}, [stop]));
+        });
+        card.appendChild(stops);
+      } else if (briefing.intro) {
+        card.appendChild(U.el("p", { class: "plan-summary" }, [briefing.intro]));
+      }
+
+      card.appendChild(U.el("a", {
+        class: "plan-details",
+        href: "#" + day.id,
+        "data-plan-day": day.id,
+        "aria-label": "ดูรายละเอียด " + dayLabel
+      }, ["ดูรายละเอียด", U.el("span", { "aria-hidden": "true" }, ["→"])]));
+      list.appendChild(card);
+    });
+    return list;
   }
 
   /* ---------- Day navigation ---------- */
@@ -1018,6 +1057,7 @@
     setGlossaryIndex: setGlossaryIndex,
     renderHero: renderHero,
     renderMainTabs: renderMainTabs,
+    renderPlan: renderPlan,
     renderDayNav: renderDayNav,
     renderWeather: renderWeather,
     renderDaySection: renderDaySection,

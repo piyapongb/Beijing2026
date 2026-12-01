@@ -38,6 +38,7 @@
     });
     step("trip chrome", function () { applyTripChrome(trip); });
     step("tabs", renderTabs);
+    step("plan", function () { renderPlanPanel(days); });
     step("itinerary", function () { renderItineraryPanel(days, restaurantIndex); });
     step("restaurants", function () { renderRestaurantsPanel(restaurants); });
     step("hotels", function () { renderHotelsPanel(hotels); });
@@ -51,7 +52,7 @@
     step("tab events", bindTabEvents);
     step("accordion events", bindAccordionEvents);
     step("copy events", bindCopyEvents);
-    step("day nav events", function () { bindDayNavEvents(days); });
+    step("day nav events", bindDayNavEvents);
     step("lightbox", bindLightboxEvents);
     step("character dialog", bindCharacterDialogEvents);
     step("info dialog", bindInfoDialogEvents);
@@ -222,6 +223,16 @@
     });
   }
 
+  /* ---------- Plan panel ---------- */
+
+  function renderPlanPanel(days) {
+    const panel = document.getElementById("panel-plan");
+    panel.appendChild(U.el("h2", { class: "plan-heading" }, ["ภาพรวมทริป"]));
+    panel.appendChild(days.length
+      ? C.renderPlan(days)
+      : U.el("p", { class: "empty-note" }, ["ยังไม่มีแผนรายวัน"]));
+  }
+
   /* ---------- Itinerary panel ---------- */
 
   function renderItineraryPanel(days, restaurantIndexMap) {
@@ -240,12 +251,25 @@
     panel.appendChild(daysWrap);
   }
 
-  function bindDayNavEvents(days) {
+  function bindDayNavEvents() {
     document.addEventListener("click", function (e) {
-      const btn = e.target.closest("[data-day-target]");
-      if (!btn) return;
-      const target = document.getElementById(btn.getAttribute("data-day-target"));
+      const control = e.target.closest("[data-day-target], [data-plan-day]");
+      if (!control) return;
+      const planDay = control.getAttribute("data-plan-day");
+      if (planDay && (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+      const target = document.getElementById(planDay || control.getAttribute("data-day-target"));
       if (!target) return;
+      if (planDay) {
+        e.preventDefault();
+        setActiveTab("itinerary");
+        syncStickyOffsets();
+        setActiveDay(planDay);
+        const heading = target.querySelector(".day-heading");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      }
       target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     });
   }

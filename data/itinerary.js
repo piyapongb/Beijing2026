@@ -2,6 +2,14 @@
 window.ITINERARY_DATA = [
   {
     "id": "day-1",
+    "overview": {
+      "title": "เชียงใหม่ → กวางโจว",
+      "stops": [
+        "สนามบินเชียงใหม่ (CNX)",
+        "บิน CZ3034 ไปกวางโจว (CAN)",
+        "พัก SKYBIRD ใกล้สนามบิน"
+      ]
+    },
     "dayNumber": 1,
     "date": "2026-12-05",
     "locationId": "guangzhou",
@@ -190,6 +198,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-2",
+    "overview": {
+      "title": "กวางโจว → เทียนจิน",
+      "stops": [
+        "บินไปปักกิ่งต้าซิง (PKX) แล้วต่อรถไฟ G8843",
+        "Italian Style Town และสะพาน Jiefang",
+        "ริมแม่น้ำ Haihe และ Tianjin Eye"
+      ]
+    },
     "dayNumber": 2,
     "date": "2026-12-06",
     "locationId": "tianjin",
@@ -329,6 +345,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-3",
+    "overview": {
+      "title": "เที่ยวเทียนจิน → ปักกิ่ง",
+      "stops": [
+        "Five Great Avenues และ Minyuan Square",
+        "Ancient Culture Street",
+        "รถไฟ C2022 ไป Beijing South"
+      ]
+    },
     "dayNumber": 3,
     "date": "2026-12-07",
     "locationId": "tianjin",
@@ -463,6 +487,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-4",
+    "overview": {
+      "title": "Universal Studios Beijing",
+      "stops": [
+        "นั่งรถไฟใต้ดินสาย 7 จาก Shuangjing",
+        "เที่ยว Universal Beijing เต็มวัน",
+        "รับกระเป๋าที่ Ruyi แล้วเข้าพัก Hi Inn"
+      ]
+    },
     "dayNumber": 4,
     "date": "2026-12-08",
     "locationId": "universal-beijing",
@@ -1036,6 +1068,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-5",
+    "overview": {
+      "title": "หอฟ้าและพระราชวังต้องห้าม",
+      "stops": [
+        "Temple of Heaven",
+        "Forbidden City",
+        "Jingshan Park และจุดชมวิว Wanchun Pavilion"
+      ]
+    },
     "dayNumber": 5,
     "date": "2026-12-09",
     "locationId": "beijing",
@@ -1182,6 +1222,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-6",
+    "overview": {
+      "title": "กำแพงเมืองจีนที่ Mutianyu",
+      "stops": [
+        "เดินทางผ่าน Huairou ไป Mutianyu",
+        "ขึ้น Chairlift และเดินช่วงหอ 6–10",
+        "ลง Toboggan หากเปิดให้บริการ"
+      ]
+    },
     "dayNumber": 6,
     "date": "2026-12-10",
     "locationId": "mutianyu",
@@ -1318,6 +1366,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-7",
+    "overview": {
+      "title": "ศิลปะและวัดลามะ",
+      "stops": [
+        "798 Art District",
+        "Lama Temple",
+        "Galaxy SOHO หรือ Wangfujing (ทางเลือก)"
+      ]
+    },
     "dayNumber": 7,
     "date": "2026-12-11",
     "locationId": "beijing",
@@ -1407,6 +1463,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-8",
+    "overview": {
+      "title": "พระราชวังฤดูร้อน → ต้าซิง",
+      "stops": [
+        "Summer Palace",
+        "กลับ Hi Inn รับกระเป๋า",
+        "พัก CSN Pearl ใกล้สนามบิน PKX"
+      ]
+    },
     "dayNumber": 8,
     "date": "2026-12-12",
     "locationId": "beijing",
@@ -1512,6 +1576,14 @@ window.ITINERARY_DATA = [
   },
   {
     "id": "day-9",
+    "overview": {
+      "title": "ปักกิ่ง → เชียงใหม่",
+      "stops": [
+        "รถรับส่งจากโรงแรมไปสนามบิน PKX",
+        "บิน CZ3000 ไปกวางโจว",
+        "ต่อ CZ3033 กลับเชียงใหม่"
+      ]
+    },
     "dayNumber": 9,
     "date": "2026-12-13",
     "locationId": "beijing",

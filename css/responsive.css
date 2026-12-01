@@ -7,15 +7,8 @@
    ========================================================================= */
 
 /* ---------- Tablet ---------- */
-
-/* ---------- Narrow phones (below 360px) ---------- */
-/* The base rules drop the tab icons so all three tabs fit a 320px screen;
-   every phone from 360px up gets them back. */
-@media (min-width: 360px) {
-  .main-tab-icon { display: inline-flex; }
-}
-
 @media (min-width: 768px) {
+  .main-tab-icon { display: inline-flex; }
   .container { padding-inline: var(--space-6); }
 
   #hero-root, .hero { min-height: 240px; }

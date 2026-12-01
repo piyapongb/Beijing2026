@@ -116,7 +116,11 @@ already, nothing there assumes one city per trip.
 
 ### `data/itinerary.js`
 Array of day objects (`id`, `dayNumber`, `date`, `locationId`, `weather`
-fallback block, `items[]`). Item `type` is one of `activity | restaurant |
+fallback block, `items[]`). The Plan tab uses the optional `overview.title`
+and `overview.stops[]` for each day's highlights. Update those highlights
+when the main stops change. Days without an overview use the briefing.
+
+Item `type` is one of `activity | restaurant |
 flight | park | other`:
 - **`flight`** — has its own renderer (`renderFlightCard`); needs
   `departureAirport/Time`, `arrivalAirport/Time`, optional
