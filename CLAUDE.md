@@ -1,4 +1,4 @@
-# Shanghai Trip 2026 — Project Guide
+# Beijing & Tianjin Trip 2026 — Project Guide
 
 A static, no-build-step travel itinerary web app (plain HTML/CSS/JS, no
 framework, no bundler, no `npm install`). Built so the owner (non-developer,
@@ -8,21 +8,11 @@ different trip later. Read this file fully before making changes — it
 answers nearly every "how do I..." question that would otherwise require
 re-deriving from scratch.
 
-This repo started as a copy of the Guangzhou 2026 itinerary app. The UI is
-unchanged; all four data files hold Shanghai content instead. **The 4 days
-and both flights are real** — CNX→PVG 9C8512 on Thu 5 Nov 2026 (09:30 →
-14:30) and PVG→CNX 9C8511 on Sun 8 Nov (16:10 → 20:10), Spring Airlines.
-**Everything between them is still placeholder**: the hotel, every stop,
-meal time and entrance fee is a plausible guess, not a booking. Day 2 is a
-full day at Shanghai Disneyland. Ride and show details were checked against
-the web in Sep 2026 (10th-anniversary line-up: ILLUMINATE! at night, The
-Heart of Magic at the castle, parade ~12:15/15:15) and wait times are
-ranges pulled from queue-tracking sites — both drift, so re-check the
-official app before the trip rather than trusting the numbers here. Every photo
-was Guangzhou's, so they were deleted —
-`heroImage`, every restaurant/hotel `image` and every itinerary `thumbnail`
-is empty, which the UI handles by falling back to icons. Treat any specific
-number outside the two flights as unconfirmed until the owner says otherwise.
+This trip covers 5–13 December 2026, including a transit night in Guangzhou.
+The supplied itinerary confirms four flights, two trains, five stays, and
+the listed attraction tickets. Sightseeing times are planning windows.
+Day 4 uses the theme-park template for Universal Studios Beijing. Confirm
+operating hours, attraction restrictions, and showtimes with the resort.
 
 Flight cards render only airline, flight number, airports, times, optional
 terminal/date notes and price — `renderTimelineItem` returns early for
@@ -111,13 +101,13 @@ whichever `locationId` matches where that day actually happens:
 // data/locations.js
 window.LOCATIONS_DATA = {
   guangzhou: { name: "Guangzhou", lat: 23.1291, lon: 113.2644 },
-  shanghai:  { name: "Shanghai",  lat: 31.2304, lon: 121.4737 }
+  tianjin:   { name: "Tianjin",   lat: 39.1422, lon: 117.1767 }
 };
 ```
 ```js
 // data/itinerary.js
 { id: "day-1", date: "2026-10-22", locationId: "guangzhou", ... }
-{ id: "day-2", date: "2026-10-23", locationId: "shanghai",  ... }
+{ id: "day-2", date: "2026-10-23", locationId: "tianjin",  ... }
 ```
 Each day fetches weather for its own city independently; two days sharing
 a city+date-range share one request (see "Weather system"). No other file
@@ -136,7 +126,7 @@ flight | park | other`:
   `restaurants.js` by id: `restaurantId` (the one shown) and
   `nearbyRestaurantIds` (alternates shown as a mini-grid — a good place to
   surface restaurants that don't have their own itinerary slot).
-- **`park`** — one land inside a theme park (Day 2 is Shanghai Disneyland).
+- **`park`** — one land inside a theme park (Day 4 is Universal Studios Beijing).
   Collapsed it shows only the land's name (plus its `thumbnail`, same field
   as any other stop); Details opens `park.story`, `park.characters[]`,
   `park.tip`, then one card per entry in `park.rides[]` (`id`, `name`,
@@ -212,7 +202,8 @@ pointing at it. A lone thumbnail renders at a third of the row width, which
 is the same size it would be in a full row.
 
 ### `data/hotels.js`
-Flat array, `checkIn`/`checkOut` are the hotel's **stated policy times**
+Flat array. Optional `area`, `metroStation`, `notes`, and `mapUrl` appear in the Details accordion.
+`checkIn`/`checkOut` are the hotel's **stated policy times**
 (e.g. "14:00"/"12:00"), not necessarily what the itinerary shows for an
 actual arrival — those can legitimately differ (an itinerary item can show
 a 2am check-in after a red-eye landing while the hotel's official policy
@@ -220,20 +211,12 @@ field still says 14:00). Don't "fix" one to match the other without asking;
 they answer different questions.
 
 ### `data/characters.js`
-A keyed map (`{ characterKey: { id, image, name, nameZh, bio } }`), referenced from
-`park.characters[]` in `itinerary.js`. It exists because the same character
-shows up in several lands (Mickey in three, Buzz in two) and a bio copied
-three times drifts. Tapping a chip opens `#character-dialog` in
-`index.html`, which shows the photo beside the name, or a coloured monogram
-(initials on a hue derived from the key) when `image` is empty. **Do not go
-looking for character artwork to fill these in**: Mickey, Buzz, Judy Hopps
-and the rest are copyrighted, Wikimedia Commons rejects them, and
-`fetch-images.js` is built to refuse non-free files — so the only images
-that belong here are ones the owner shot at the park themselves. `id` duplicates the key so
-`tools/add-image.js` can target a character the same way it targets a
-restaurant — photos land in `assets/images/characters/`. Unreferenced
-entries cost nothing. Loaded *after* `itinerary.js` in `index.html`'s
-script list.
+A keyed map (`{ characterKey: { id, image, name, nameZh, bio } }`), referenced
+from `park.characters[]` in `itinerary.js`. A character chip opens
+`#character-dialog`. It shows a photo when one is supplied or a coloured
+monogram otherwise. The `id` duplicates the key so `tools/add-image.js`
+can target the record. Use photos the owner supplies or images with a
+suitable license. This data loads after `itinerary.js` in `index.html`.
 
 ## UI code (`js/`, `css/`, `index.html`) — rarely needs touching
 

@@ -1,1320 +1,1577 @@
-/**
- * Itinerary Data
- * Common item fields: id, type, time, title, titleZh, thumbnail, icon, details
- * Supported types: activity | restaurant | flight | park | other
- *
- * `park` items are for a day spent inside one theme park: the collapsed card
- * shows only the land's name, and Details opens its story, key characters
- * and one card per attraction. Shape:
- *   { id, type: "park", title, titleZh, icon,
- *     park: { story, characters: [], tip,
- *             rides: [{ name, nameZh, kind, description, howItWorks,
- *                       duration, height, intensity }] } }
- * Every ride field except `name` is optional and simply not rendered when
- * missing, so half-filled entries are safe to commit.
- *
- * A day may set `hideTimes: true` to drop the time column for that day only
- * (park days run on queue length, not on a clock). Items on such a day do
- * not need a `time` at all — their order in `items` is the running order.
- *
- * Restaurant items never embed a full restaurant record — they reference
- * restaurants.js by id (restaurantId / nearbyRestaurantIds).
- *
- * Activity details only surface the destination's metroStation / metroExit
- * (no in-between commuting steps) plus entranceFee where relevant.
- *
- * Keep items within a day in ascending `time` order — nothing enforces it,
- * it is what makes the timeline read top-to-bottom.
- *
- * REAL: the 4 days and both flights (9C8512 out, 9C8511 back) are booked.
- * All times are local to the airport shown — the 09:30 → 14:30 outbound is
- * 4h in the air plus the +1h Bangkok→Shanghai time difference.
- * MOCK: every stop, meal time and entrance fee in between is a placeholder
- * plan, not a booking. The `weather` block on each day is only the offline
- * fallback — live values come from Open-Meteo at page load and replace it.
- *
- * `thumbnail` is omitted everywhere because no Shanghai photos have been
- * added yet; each stop shows its icon instead. Add photos per item with
- *   node tools/add-image.js <local-file> <item-id>
- */
+// Trip timeline. Dates and tickets are from the supplied itinerary. Park hours, waits and showtimes vary.
 window.ITINERARY_DATA = [
   {
-    id: "day-1",
-    dayNumber: 1,
-    date: "2026-11-05",
-    locationId: "shanghai",
-    weather: {
-      forecast: "Partly cloudy",
-      temperature: "10–17°C",
-      rain: "20%",
-      humidity: "70%",
-      wind: "13 km/h",
-      feelsLike: "20°C",
-      uvIndex: 4
-    },
-    items: [
-      {
-        id: "d1-checkin-cnx",
-        type: "other",
-        time: "07:00",
-        title: "Counter Check-in",
-        titleZh: "办理登机",
-        icon: "flight",
-        details: {
-          description:
-            "ถึงเคาน์เตอร์ 07:00 ก่อนเวลาบิน 2 ชม. ครึ่ง Spring Airlines เป็นโลว์คอสต์ที่คุมน้ำหนักกระเป๋าถือขึ้นเครื่องเข้มและชั่งจริงที่เคาน์เตอร์ เผื่อเวลาเผื่อคิวไว้หน่อย",
-          location: "Chiang Mai International Airport (CNX) — International Departures"
-        }
-      },
-      {
-        id: "d1-flight-in",
-        type: "flight",
-        time: "09:30",
-        title: "Flight to Shanghai",
-        titleZh: "飞往上海",
-        icon: "flight",
-        airline: "Spring Airlines",
-        flightNumber: "9C8512",
-        departureAirport: "CNX",
-        arrivalAirport: "PVG",
-        departureTime: "09:30",
-        departureDateNote: "Thu 5 Nov 2026",
-        arrivalTime: "14:30",
-        arrivalDateNote: "Thu 5 Nov 2026",
-        arrivalTerminal: "Terminal 2"
-      },
-      {
-        id: "d1-to-hotel",
-        type: "other",
-        time: "16:00",
-        title: "Metro to Hotel & Check-in",
-        titleZh: "地铁前往酒店 · 入住",
-        icon: "metro",
-        details: {
-          description:
-            "ผ่าน ตม. รับกระเป๋าแล้วนั่ง Metro เข้าเมือง ราว 1 ชม. — (1) สาย 2 จากสนามบินผู่ตง ลงที่ People\u2019s Square (2) ต่อสาย 1 อีกสถานีเดียวถึง Xinzha Road (3) ออกทางออก 6 เดินอีกราว 110 เมตรถึงโรงแรม",
-          location: "Lechao Hotel, 333 Huanghe Road, Huangpu District",
-          metroStation: "Xinzha Road",
-          metroExit: "6"
-        }
-      },
-      {
-        id: "d1-dinner",
-        type: "restaurant",
-        time: "18:30",
-        title: "Dinner",
-        titleZh: "晚餐",
-        icon: "food",
-        restaurantId: "restaurant-008",
-        nearbyRestaurantIds: ["restaurant-008", "restaurant-001", "restaurant-002"]
-      },
-      {
-        id: "d1-nanjing-road",
-        type: "activity",
-        time: "19:30",
-        title: "Nanjing Road \u2192 Beijing Road",
-        titleZh: "南京路 → 北京路",
-        icon: "shopping",
-        details: {
-          description:
-            "ออกช่วงไฟเปิดพอดี ถนนคนเดินหนานจิงมีป้ายไฟนีออนเต็มสองข้างทาง เดินจากสถานี East Nanjing Road ไปทางตะวันตกจนสุดถนนที่ People\u2019s Square แล้วขึ้นเหนือไปถนนปักกิ่ง กลับเข้าย่านโรงแรมได้พอดี ไป: (1) สาย 1 Xinzha Road → People\u2019s Square (2) สาย 2 → East Nanjing Road ทางออก 3",
-          location: "East Nanjing Road → Beijing East Road, Huangpu District",
-          metroStation: "East Nanjing Road",
-          metroExit: "3"
-        }
-      },
-      {
-        id: "d1-back-hotel",
-        type: "other",
-        time: "22:00",
-        title: "Back to Lechao Hotel",
-        titleZh: "返回酒店",
-        icon: "hotel",
-        details: {
-          description:
-            "กลับ: (1) สาย 2 East Nanjing Road → People\u2019s Square (2) สาย 1 → Xinzha Road ทางออก 6 — รถไฟฟ้าเซี่ยงไฮ้เที่ยวสุดท้ายราว 22:30–23:00 แล้วแต่สาย ถ้าเลยเวลาให้เรียก DiDi",
-          location: "Lechao Hotel, 333 Huanghe Road, Huangpu District",
-          metroStation: "Xinzha Road",
-          metroExit: "6"
-        }
-      }
-    ]
-  },
-  {
-    id: "day-2",
-    dayNumber: 2,
-    date: "2026-11-06",
-    locationId: "shanghai",
-    weather: {
-      forecast: "Sunny",
-      temperature: "10–18°C",
-      rain: "10%",
-      humidity: "63%",
-      wind: "12 km/h",
-      feelsLike: "21°C",
-      uvIndex: 5
-    },
-    briefing: {
-      title: "Shanghai Disneyland Guide",
-      points: [
+    "id": "day-1",
+    "dayNumber": 1,
+    "date": "2026-12-05",
+    "locationId": "guangzhou",
+    "briefing": {
+      "title": "บินไปกวางโจว พักใกล้สนามบิน",
+      "intro": "เที่ยวบินเย็น CNX → CAN และพักต่อเครื่อง 1 คืน",
+      "points": [
         {
-          label: "ตั๋ว",
-          text: "ซื้อล่วงหน้าในแอป Shanghai Disney Resort หรือตัวแทน (Trip.com/Klook) ตั๋วผูกกับพาสปอร์ตรายคน วันเข้าสวนต้องพกพาสปอร์ตเล่มจริงไปสแกนที่ประตู"
+          "label": "พักคืนนี้",
+          "text": "SKYBIRD Hotel"
         },
         {
-          label: "แอปที่ต้องมี",
-          text: "โหลด Shanghai Disney Resort ก่อนไป ใช้ดูเวลารอแบบเรียลไทม์ รอบโชว์ แผนที่ สั่งอาหาร และบัตรคิวเข้าโซน — สวนนี้แทบทุกอย่างอยู่ในแอป"
+          "label": "โปรดทราบ",
+          "text": "มีเวลานอนจริงน้อย เตรียมของที่จะใช้คืนแรกไว้หยิบง่าย"
         },
         {
-          label: "ไปถึงกี่โมง",
-          text: "ถึงหน้าประตูก่อนเวลาเปิด 45–60 นาที เพราะต้องผ่านตรวจกระเป๋าและสแกนพาสปอร์ต แล้วตรงไปเครื่องเล่นที่อยากเล่นที่สุดทันที ชั่วโมงแรกคิวสั้นที่สุดของวัน"
+          "label": "โปรดทราบ",
+          "text": "รถไปสนามบินเช้าวันที่ 6 มีรอบประมาณ 04:45 ตามคำตอบโรงแรม ต้องย้ำที่เช็กอิน"
         },
         {
-          label: "จ่ายเงิน",
-          text: "Alipay หรือ WeChat Pay ผูกบัตรต่างประเทศได้และสะดวกที่สุด ร้านส่วนใหญ่รับบัตรต่างประเทศแต่ช้ากว่า พกเงินสดหยวนไว้บ้างเผื่อร้านเล็ก"
-        },
-        {
-          label: "อาหารและน้ำ",
-          text: "เอาขนมและน้ำเปล่าเข้าไปได้ มีจุดเติมน้ำในสวน ห้ามของที่ต้องอุ่น กลิ่นแรง แอลกอฮอล์ และภาชนะกระป๋อง/ขวดแก้ว"
-        },
-        {
-          label: "กระเป๋าและสภาพอากาศ",
-          text: "กระเป๋าห้ามใหญ่เกิน 56×36×23 ซม. มีล็อกเกอร์เช่าใกล้ทางเข้า ต้นเดือน พ.ย. กลางวัน ~20°C แต่กลางคืนเหลือ ~14°C ให้พกเสื้อกันหนาวบางๆ ไว้ดูโชว์ตอนค่ำ"
+          "label": "เวลา",
+          "text": "เวลาจีนเร็วกว่าประเทศไทย 1 ชั่วโมง เที่ยวบินแสดงเวลาท้องถิ่นของแต่ละสนามบิน"
         }
       ],
-      dialogs: [
+      "dialogs": [
         {
-          id: "d2-glossary",
-          label: "ศัพท์เครื่องเล่นในการ์ด",
-          icon: "search",
-          title: "ศัพท์เครื่องเล่นที่จะเจอในการ์ดด้านล่าง",
-          intro:
-            "การ์ดเครื่องเล่นเขียนประเภทเป็นภาษาอังกฤษ (คำเดียวกับที่ขึ้นในแอปของสวนและในรีวิว) ตารางนี้แปลไว้ให้ครบ",
-          glossary: [
-            { term: "Dark ride", meaning: "นั่งรถชมฉากในอาคาร แสงสลัว ไม่มีตกหรือเหวี่ยง" },
-            { term: "Trackless dark ride", meaning: "แบบเดียวกันแต่รถไม่มีราง วิ่งอิสระและหมุนหันตามฉาก" },
-            { term: "Boat ride", meaning: "นั่งเรือชมฉาก ส่วนใหญ่กลางแจ้ง" },
-            { term: "Boat dark ride", meaning: "นั่งเรือชมฉากในอาคาร" },
-            { term: "Roller coaster", meaning: "รถไฟเหาะ" },
-            { term: "Launch coaster", meaning: "รถไฟเหาะที่ดีดออกตัวเร็วตั้งแต่ต้น ไม่ค่อยๆ ไต่ขึ้น" },
-            { term: "Shuttle ride", meaning: "รถวิ่งกลับไปกลับมาบนรางสั้น ไม่วิ่งครบวง" },
-            { term: "Water ride", meaning: "เครื่องเล่นทางน้ำ เปียกแน่นอน" },
-            { term: "Flying theater", meaning: "โรงหนังจอโค้ง ยกแถวที่นั่งลอยขึ้นกลางจอ ขาห้อย" },
-            { term: "Spinner", meaning: "เครื่องเล่นหมุนรอบแกน มักปรับสูง-ต่ำเองได้" },
-            { term: "Family ride", meaning: "เครื่องเล่นเบา เด็กเล็กเล่นได้" },
-            { term: "Interactive dark ride", meaning: "นั่งรถชมฉาก + มีปืนให้ยิงเป้าเก็บแต้ม" },
-            { term: "Interactive ride", meaning: "ต้องลงแรงเองระหว่างเล่น เช่น พายเรือ" },
-            { term: "Walk-through", meaning: "เดินชมเอง ไม่ต้องขึ้นเครื่องเล่น มักไม่มีคิว" },
-            { term: "Exhibit & meet", meaning: "นิทรรศการเดินชม มีจุดถ่ายรูปกับตัวละคร" },
-            { term: "Climbing course", meaning: "เส้นทางปีนป่าย ใส่สายรัดนิรภัยเดินไต่เอง" },
-            { term: "Meet & greet", meaning: "จุดต่อคิวถ่ายรูปกับตัวละคร" },
-            { term: "Play area", meaning: "ลานให้เด็กวิ่งเล่น เข้าออกได้อิสระ" },
-            { term: "Shopping", meaning: "ร้านของที่ระลึก ไม่ใช่เครื่องเล่น" },
-            { term: "Parade", meaning: "ขบวนพาเหรดเคลื่อนผ่านหลายโซน ดูริมทาง" },
-            { term: "Castle stage show", meaning: "โชว์บนเวทีหน้าปราสาท ยืนดูกลางแจ้ง" },
-            { term: "Night show", meaning: "โชว์ปิดสวนตอนกลางคืน ภาพฉายบนปราสาท + พลุ" },
-            { term: "Stunt show", meaning: "โชว์ผาดโผน มีไฟและฉากบู๊ ในโรงละคร" },
-            { term: "Acrobatic show", meaning: "โชว์กายกรรม โหนสลิงกลางอากาศ ในโรงละคร" },
-            { term: "Interactive show", meaning: "โชว์ที่ตัวละครคุยโต้ตอบกับคนดูสดๆ" }
-          ]
-        },
-        {
-          id: "d2-prohibited",
-          label: "ของต้องห้าม ห้ามเอาเข้าสวน",
-          icon: "close",
-          title: "ของที่ห้ามนำเข้า Shanghai Disneyland",
-          intro:
-            "ตรวจกระเป๋าทุกคนที่ประตู ถ้ามีของต้องห้ามจะต้องเอาไปฝากล็อกเกอร์หรือทิ้ง เสียเวลาตรงนี้บ่อยที่สุด",
-          groups: [
+          "id": "trip-checklist",
+          "label": "เช็กลิสต์ก่อนเดินทาง",
+          "title": "เช็กลิสต์ก่อนเดินทาง",
+          "groups": [
             {
-              label: "อาวุธและของอันตราย",
-              items: [
-                "มีดทุกชนิด และของที่มีลักษณะเป็นอาวุธ",
-                "ปืนของเล่นและปืนฉีดน้ำ รวมถึงของที่ดูเหมือนอาวุธ",
-                "ประทัด ดอกไม้ไฟ และของไวไฟทุกชนิด"
-              ]
-            },
-            {
-              label: "อุปกรณ์ถ่ายรูป",
-              items: [
-                "ไม้เซลฟี ขาตั้งกล้อง gimbal และไม้กันสั่น",
-                "แฟลชแยกสำหรับกล้อง (สวนนี้ห้าม ต่างจากดิสนีย์ที่อื่น)",
-                "โดรนทุกชนิด"
-              ]
-            },
-            {
-              label: "อาหารและเครื่องดื่ม",
-              items: [
-                "ของที่ต้องอุ่นหรือเติมน้ำร้อน เช่น บะหมี่ถ้วย",
-                "ของกลิ่นแรง เช่น ทุเรียน",
-                "เครื่องดื่มแอลกอฮอล์",
-                "กระป๋องและขวดแก้ว (ขวดน้ำพลาสติกเอาเข้าได้)"
-              ]
-            },
-            {
-              label: "กระเป๋าและพาหนะ",
-              items: [
-                "กระเป๋าใหญ่เกิน 56 × 36 × 23 ซม. รวมกระเป๋าเดินทางล้อลาก",
-                "สเก็ต สกู๊ตเตอร์ สเก็ตบอร์ด",
-                "เก้าอี้พับและร่มขนาดใหญ่แบบปักพื้น"
-              ]
-            },
-            {
-              label: "อื่นๆ",
-              items: [
-                "สัตว์เลี้ยง ยกเว้นสุนัขนำทางที่มีใบรับรอง",
-                "ของที่ตั้งใจเอาไปขายในสวน"
+              "label": "สำหรับผู้เดินทาง 2 คน",
+              "items": [
+                "สำรองพาสปอร์ตและใบจองทุกประเภทแบบออฟไลน์",
+                "ตรวจข้อมูล China Arrival Card และเงื่อนไขเข้าเมือง ณ วันที่เดินทาง",
+                "ตรวจ eSIM/roaming, Alipay/WeChat Pay, Amap, 12306",
+                "พกเสื้อหลายชั้น Down Jacket ถุงมือ หมวก รองเท้ากันลื่น",
+                "ตรวจ Power Bank CCC/3C และข้อกำหนดของ China Southern",
+                "ยืนยันรถ SKYBIRD ตอนเช็กอินและจุดรับที่ CAN",
+                "ตรวจรอบเปิด Toboggan, ลม หิมะ น้ำแข็ง วันที่ 10 ธ.ค.",
+                "บันทึกจุดรับ Shuttle CSN Pearl ที่ PKX",
+                "ตรวจเวลาเปิดจริง Universal และสิทธิตั๋วที่จองไว้",
+                "จัดกระเป๋า daypack ให้สะดวกฝากที่ Ruyi วันที่ 8"
               ]
             }
           ],
-          note:
-            "รายการนี้อ้างอิงกฎที่ประกาศไว้ ณ ปี 2026 กฎเปลี่ยนได้ — เช็คหน้า Rules ของ shanghaidisneyresort.com อีกครั้งก่อนเดินทาง"
+          "intro": "ผู้เดินทางยืนยันว่าตั๋วเครื่องบิน รถไฟ โรงแรม และบัตรสถานที่เที่ยวที่ต้องการทั้งหมดเรียบร้อยแล้ว แต่ไม่ได้ส่งรหัสการจองหรือเวลานัดหมายทุกแห่งในบทสนทนา"
+        },
+        {
+          "id": "trip-transport",
+          "label": "คู่มือการเดินทาง",
+          "title": "คู่มือการเดินทาง",
+          "groups": [
+            {
+              "label": "CAN airport ↔ SKYBIRD",
+              "items": [
+                "ติดต่อหลังลงเครื่อง 22:25 รับตาม Terminal; วันที่ 6 เตรียมขึ้น Shuttle ประมาณ 04:45"
+              ]
+            },
+            {
+              "label": "PKX Railway → Tianjin West",
+              "items": [
+                "G8843 · 13:02–13:56"
+              ]
+            },
+            {
+              "label": "Tianjin West → Vienna",
+              "items": [
+                "Didi preferred with luggage · Tianjin Metro Line 6 → Jinzhonghe Dajie → Line 5 → Yixingbubei"
+              ]
+            },
+            {
+              "label": "Tianjin Station → Beijing South",
+              "items": [
+                "C2022 · 17:54–18:24"
+              ]
+            },
+            {
+              "label": "Beijing South → Ruyi Shuangjing",
+              "items": [
+                "Line 14 → Shilihe → Line 10 to Shuangjing; Didi if luggage heavy"
+              ]
+            },
+            {
+              "label": "Ruyi Shuangjing → Universal",
+              "items": [
+                "Line 7 direct to Universal Resort; walk to entrance"
+              ]
+            },
+            {
+              "label": "Ruyi Shuangjing → Hi Inn Yong’anli",
+              "items": [
+                "Didi preferred with luggage · Line 10 to Guomao → Line 1 to Yong’anli"
+              ]
+            },
+            {
+              "label": "Temple of Heaven → Forbidden City",
+              "items": [
+                "Drop near Donghuamen / Beichizi intersection, then walk to Wumen (only tourist entrance)"
+              ]
+            },
+            {
+              "label": "Hi Inn → Mutianyu",
+              "items": [
+                "Didi to Dongzhimen; 916快 first route around 05:50 to Huairou Beidajie; Didi to Mutianyu Visitor Center. Alternative all-Didi for earlier arrival"
+              ]
+            },
+            {
+              "label": "Hi Inn → Summer Palace",
+              "items": [
+                "Line 1 to Xidan → Line 4 to Beigongmen"
+              ]
+            },
+            {
+              "label": "Hi Inn → PKX / CSN Pearl",
+              "items": [
+                "Caoqiao → Daxing Airport Express → free hotel shuttle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trip-prices",
+          "label": "ราคาอ้างอิง",
+          "title": "ราคาอ้างอิง",
+          "groups": [
+            {
+              "label": "หยวนต่อคน",
+              "items": [
+                "G8843 2nd class · ¥46.5",
+                "Mutianyu entry · ¥40",
+                "Mutianyu in-park shuttle return · ¥15",
+                "Mutianyu Chairlift up + Toboggan down · ¥140",
+                "Temple of Heaven combined pass winter · ¥28",
+                "Forbidden City low season · ¥40",
+                "Lama Temple · ¥25",
+                "Summer Palace regular entry winter · ¥20",
+                "Jingshan Park · ¥2"
+              ]
+            }
+          ],
+          "intro": "ราคาอ้างอิงสำหรับวางแผน ไม่ใช่ยอดที่ชำระแล้ว"
         }
       ]
     },
-    items: [
+    "items": [
       {
-        id: "d2-breakfast",
-        type: "restaurant",
-        time: "07:00",
-        title: "Breakfast & Coffee",
-        titleZh: "早餐 · 咖啡",
-        icon: "food",
-        restaurantId: "restaurant-008",
-        nearbyRestaurantIds: ["restaurant-008", "restaurant-001", "restaurant-002"]
+        "id": "d1-stop-01",
+        "type": "other",
+        "time": "15:30",
+        "title": "ถึงสนามบิน CNX / เช็กอิน",
+        "icon": "hotel",
+        "details": {
+          "description": "เวลาตามแผน 15:30–17:00 · เวลาเข้าเช็กอินเป็นข้อเสนอ ไม่ใช่เวลานัดหมาย",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B8%85%E8%BF%88%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "清迈国际机场"
       },
       {
-        id: "d2-to-disney",
-        type: "other",
-        time: "08:00",
-        title: "Metro to Shanghai Disneyland",
-        titleZh: "地铁前往上海迪士尼",
-        icon: "metro",
-        details: {
-          description:
-            "ราว 1 ชม. 15 นาที — (1) สาย 1 Xinzha Road → People\u2019s Square (2) สาย 2 → Jiangsu Road (3) ต่อสาย 11 ปลายทาง Disney Resort ออกจากโรงแรม 08:00 ถึงหน้าประตูราว 09:15 ทันเวลาสวนเปิด",
-          location: "Shanghai Disney Resort, Pudong New Area",
-          metroStation: "Disney Resort (Line 11)"
-        }
+        "id": "d1-cz3034",
+        "type": "flight",
+        "time": "18:50",
+        "title": "China Southern CZ3034",
+        "airline": "China Southern Airlines",
+        "flightNumber": "CZ3034",
+        "departureAirport": "CNX",
+        "departureTime": "18:50",
+        "arrivalAirport": "CAN",
+        "arrivalTime": "22:25"
       },
       {
-        id: "d2-tomorrowland",
-        type: "park",
-        title: "Tomorrowland",
-        titleZh: "明日世界",
-        thumbnail: "assets/images/activities/d2-tomorrowland.webp",
-        icon: "landmark",
-        park: {
-          story:
-            "โซนอนาคตที่ออกแบบให้เหมือนเมืองพลังงานสะอาด เส้นสายโค้งมนสีขาว-น้ำเงิน กลางคืนไฟนีออนสวยที่สุดในสวน จุดสังเกตคือหลังคาโค้งเรืองแสงของ TRON ที่เห็นได้จากไกลๆ เป็นโซนที่คนแห่มาเป็นที่แรกตั้งแต่ประตูเปิด",
-          characters: ["sam-flynn", "clu", "buzz", "zurg", "stitch", "darth-vader", "bb8"],
-          tip:
-            "TRON คือเครื่องเล่นที่คิวยาวที่สุดของสวนนี้ กลยุทธ์ที่ได้ผลคือมาที่นี่เป็นที่แรกตอนสวนเปิด หรือรอช่วงใกล้ปิดที่คิวมักสั้นลงมาก",
-          rides: [
-            {
-              id: "d2-tron",
-              name: "TRON Lightcycle Power Run",
-              nameZh: "创极速光轮",
-              image: "assets/images/rides/d2-tron.jpg",
-              kind: "Launch coaster",
-              description:
-                "รถไฟเหาะที่เร็วที่สุดในสวน พุ่งออกจากสถานีเข้าไปในอุโมงค์แสงนีออน ใช้เวลาสั้นแต่ตื่นเต้นที่สุดในวัน",
-              howItWorks:
-                "นั่งคร่อมเหมือนมอเตอร์ไซค์ ก้มตัวไปข้างหน้า มีที่ล็อกกดลงมาด้านหลัง ไม่มีการกลับหัว แต่แรงเหวี่ยงช่วงออกตัวสูงมาก",
-              warning:
-                "ห้ามถือของขึ้นเครื่อง มีล็อกเกอร์ฟรีหน้าทางเข้า ท่านั่งคร่อมโน้มตัวไปข้างหน้า คนปวดหลัง-คอ ตั้งครรภ์ หรือมีโรคหัวใจ/ความดัน ไม่ควรเล่น และอย่าเล่นตอนเพิ่งกินอิ่ม",
-              duration: "~2 นาที",
-              wait: "90–150 นาที",
-              intensity: "แรง"
-            },
-            {
-              id: "d2-buzz",
-              name: "Buzz Lightyear Planet Rescue",
-              nameZh: "巴斯光年星际营救",
-              image: "assets/images/rides/d2-buzz.jpg",
-              kind: "Interactive dark ride",
-              description:
-                "ยิงเป้าช่วยบัซซ์สู้กับจักรพรรดิเซิร์ก เก็บแต้มแข่งกับคนที่นั่งข้างๆ ได้",
-              howItWorks:
-                "แต่ละที่นั่งมีปืนเลเซอร์ถือได้อิสระ (ไม่ยึดติดกับตัวรถ) เล็งไปที่เป้ารูปตัว Z แล้วเหนี่ยวไก แต้มขึ้นบนจอตรงหน้า",
-              warning:
-                "ในอาคารมืดและมีแสงเลเซอร์กะพริบตลอด เด็กเล็กบางคนกลัวช่วงแรก",
-              duration: "~5 นาที",
-              wait: "15–30 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-jet-packs",
-              name: "Jet Packs",
-              nameZh: "喷气背包飞行器",
-              image: "assets/images/rides/d2-jet-packs.jpg",
-              kind: "Spinner",
-              description:
-                "บินวนรอบเสากลางด้วยเจ็ตแพ็ก มองเห็นวิวโซนอนาคตได้ทั้งโซน",
-              howItWorks:
-                "มีคันบังคับให้ปรับสูง-ต่ำและเอียงเองได้ระหว่างหมุน หมุนเร็วปานกลาง",
-              warning:
-                "หมุนพร้อมเหวี่ยงออกด้านนอก คนเมาง่ายให้เลี่ยง ของในกระเป๋าเสื้อร่วงง่าย",
-              duration: "~2 นาที",
-              wait: "20–40 นาที",
-              intensity: "กลาง"
-            },
-            {
-              id: "d2-stitch",
-              name: "Stitch Encounter",
-              nameZh: "史迪奇宝宝",
-              image: "assets/images/rides/d2-stitch.jpg",
-              kind: "Interactive show",
-              when: "รอบต่อเนื่องเกือบทั้งวัน",
-              description:
-                "สติชคุยกับคนดูสดๆ ผ่านจอ เลือกหยอกใครสักคนในห้องได้จริง",
-              howItWorks:
-                "นั่งในโรงเล็ก โชว์ดำเนินเป็นภาษาจีนกลางเป็นหลัก ฟังไม่ออกก็ยังดูสนุกจากภาพและปฏิกิริยาคนดู",
-              duration: "~15 นาที",
-              wait: "10–20 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-star-wars",
-              name: "Star Wars Launch Bay",
-              nameZh: "星球大战远征基地",
-              image: "assets/images/rides/d2-star-wars.jpg",
-              kind: "Exhibit & meet",
-              description:
-                "นิทรรศการยานและชุดจากสตาร์วอร์ส พร้อมจุดถ่ายรูปกับตัวละคร",
-              howItWorks:
-                "เดินชมได้อิสระในอาคารแอร์เย็น ไม่ต้องต่อคิวเครื่องเล่น เป็นที่หลบร้อนช่วงบ่ายที่ดี",
-              wait: "เดินเข้าได้เลย",
-              intensity: "เบา"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-adventure-isle",
-        type: "park",
-        title: "Adventure Isle",
-        titleZh: "探险岛",
-        thumbnail: "assets/images/activities/d2-adventure-isle.jpg",
-        icon: "park",
-        park: {
-          story:
-            "เกาะของชนเผ่าโบราณสมมุติชื่อ Arbori มีภูเขา Roaring Mountain ตั้งเด่นเป็นแลนด์มาร์กของโซน บรรยากาศเป็นป่าดิบกับซากอารยธรรมที่ถูกทิ้งร้าง เป็นโซนที่มีเครื่องเล่นระดับต้องเล่นถึงสองอย่าง",
-          characters: ["tarzan"],
-          tip:
-            "Soaring Over the Horizon คิวยาวตลอดวันและเป็นเครื่องเล่นที่เกือบทุกคนบอกว่าห้ามพลาด ถ้าไม่ได้เริ่มวันที่ TRON ให้เริ่มที่นี่แทน",
-          rides: [
-            {
-              id: "d2-soaring",
-              name: "Soaring Over the Horizon",
-              nameZh: "翱翔·飞越地平线",
-              image: "assets/images/rides/d2-soaring.jpg",
-              kind: "Flying theater",
-              description:
-                "โรงหนังจอโค้งครึ่งวงกลม พาบินข้ามแลนด์มาร์กทั่วโลก มีลมและกลิ่นจริงพ่นเข้ามาตามฉาก",
-              howItWorks:
-                "นั่งเก้าอี้เป็นแถว แล้วแถวเก้าอี้ถูกยกลอยขึ้นไปกลางจอ ขาห้อยอิสระ ไม่มีการเหวี่ยง คนกลัวความสูงส่วนใหญ่ยังเล่นได้",
-              warning:
-                "ที่นั่งลอยขึ้นกลางจอโค้ง ขาห้อย คนกลัวความสูงหรือเมาภาพอาจเวียนหัว หลับตาช่วงแรกได้ ห้ามถือของหลวมๆ เพราะจะร่วงใส่แถวล่าง",
-              duration: "~5 นาที",
-              wait: "70–120 นาที",
-              intensity: "กลาง"
-            },
-            {
-              id: "d2-roaring-rapids",
-              name: "Roaring Rapids",
-              nameZh: "雷鸣山漂流",
-              image: "assets/images/rides/d2-roaring-rapids.jpg",
-              kind: "Water ride",
-              wet: "เปียกทั้งตัว",
-              description:
-                "ล่องแก่งด้วยแพกลม วนรอบภูเขา Roaring Mountain ที่มีสัตว์ประหลาดซ่อนอยู่",
-              howItWorks:
-                "แพกลมหมุนเองตามกระแสน้ำ ใครนั่งฝั่งไหนโดนน้ำไม่เท่ากัน ไม่มีช่วงดิ่งแรง",
-              warning:
-                "เปียกแน่นอนทั้งตัว มีเสื้อกันฝนขายหน้าทางเข้าราว ¥10 นั่งกลางแพเปียกน้อยกว่าริมแพ เก็บมือถือใส่ถุงกันน้ำหรือฝากล็อกเกอร์",
-              duration: "~5 นาที",
-              wait: "60–100 นาที",
-              intensity: "กลาง–แรง"
-            },
-            {
-              id: "d2-camp-discovery",
-              name: "Camp Discovery – Challenge Trails",
-              nameZh: "古迹探索营－探险家营地",
-              image: "assets/images/rides/d2-camp-discovery.jpg",
-              kind: "Climbing course",
-              description:
-                "เส้นทางปีนป่ายบนหน้าผาจำลอง มีให้เลือกหลายระดับความยาก",
-              howItWorks:
-                "ใส่สายรัดนิรภัยแล้วเดินไต่ไปตามเส้นทางเอง มีเชือกเกี่ยวตลอดทาง ต้องไปรับคิวหน้าโซนในวันนั้น",
-              warning:
-                "ต้องออกแรงปีนเอง ใส่รองเท้าผ้าใบและกางเกงที่เคลื่อนไหวสะดวก ของในกระเป๋าต้องเก็บให้มิดก่อนขึ้น",
-              duration: "~20 นาที",
-              wait: "ต้องรับคิวหน้าโซน",
-              intensity: "กลาง (ออกแรงเยอะ)"
-            },
-            {
-              id: "d2-tarzan-show",
-              name: "Tarzan: Call of the Jungle",
-              nameZh: "人猿泰山：丛林的呼唤",
-              image: "assets/images/rides/d2-tarzan-show.jpg",
-              kind: "Acrobatic show",
-              when: "หลายรอบต่อวัน ช่วงสาย–บ่าย",
-              description:
-                "โชว์กายกรรมจีนเล่าเรื่องทาร์ซาน โหนสลิงกลางอากาศเหนือหัวคนดู",
-              howItWorks:
-                "โรงละครในร่ม มีรอบเวลาแน่นอน เช็ครอบในแอปแล้วเข้าไปนั่งก่อนสัก 15 นาที",
-              duration: "~25 นาที",
-              wait: "ไปก่อนรอบ 15–20 นาที",
-              intensity: "เบา"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-zootopia",
-        type: "park",
-        title: "Zootopia",
-        titleZh: "疯狂动物城",
-        thumbnail: "assets/images/activities/d2-zootopia.jpg",
-        icon: "landmark",
-        park: {
-          story:
-            "โซนซูโทเปียแห่งแรกและแห่งเดียวในโลก เปิดปลายปี 2023 จำลองเมืองสัตว์ทั้งเมือง ทั้งย่าน Savanna Central และตึกที่ออกแบบให้สัตว์ทุกขนาดอยู่ร่วมกันได้ ยังเป็นโซนใหม่ที่คนแน่นที่สุดโซนหนึ่ง",
-          characters: ["judy-hopps", "nick-wilde", "flash", "chief-bogo"],
-          tip:
-            "บางวันต้องรับบัตรคิวเข้าโซนผ่านแอป Shanghai Disney Resort ตั้งแต่เช้า เช็คตั้งแต่ก่อนเข้าสวนเลยจะปลอดภัยที่สุด",
-          rides: [
-            {
-              id: "d2-zootopia-ride",
-              name: "Zootopia: Hot Pursuit",
-              nameZh: "疯狂动物城：热力追踪",
-              image: "assets/images/rides/d2-zootopia-ride.jpg",
-              kind: "Trackless dark ride",
-              description:
-                "ตามจูดี้กับนิคไล่ล่าคดีในเมืองสัตว์ ผ่านทุกย่านของเมืองรวมถึงย่านหนูจิ๋ว",
-              howItWorks:
-                "รถตำรวจวิ่งแบบไม่มีราง เคลื่อนที่อิสระและหมุนหันหน้าไปตามฉาก แต่ละรอบเส้นทางไม่เหมือนกันเป๊ะ ไม่มีช่วงตกหรือเหวี่ยงแรง",
-              warning:
-                "รถหมุนหันเปลี่ยนทิศเร็วในห้องมืดและเสียงดัง เด็กเล็กอาจตกใจช่วงฉากไล่ล่า",
-              duration: "~5 นาที",
-              wait: "90–150 นาที",
-              intensity: "เบา–กลาง"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-treasure-cove",
-        type: "park",
-        title: "Treasure Cove",
-        titleZh: "宝藏湾",
-        thumbnail: "assets/images/activities/d2-treasure-cove.jpg",
-        icon: "landmark",
-        park: {
-          story:
-            "โซนโจรสลัดเต็มรูปแบบแห่งแรกของโลกในสวนดิสนีย์ เป็นเมืองท่าเก่าของโจรสลัดแคริบเบียน มีเรือรบจอดอยู่กลางอ่าวให้เดินขึ้นไปได้จริง",
-          characters: ["jack-sparrow", "davy-jones", "barbossa"],
-          tip:
-            "Pirates of the Caribbean ที่นี่คนละเวอร์ชันกับสวนอื่นในโลก ถือว่าเทคโนโลยีดีที่สุดในสวนนี้ ถ้าวันนั้นเล่นได้แค่สองอย่าง ให้อันนี้ติดโผ",
-          rides: [
-            {
-              id: "d2-pirates",
-              name: "Pirates of the Caribbean: Battle for the Sunken Treasure",
-              nameZh: "加勒比海盗－沉落宝藏之战",
-              image: "assets/images/rides/d2-pirates.jpg",
-              kind: "Boat dark ride",
-              wet: "ละอองน้ำเล็กน้อย",
-              description:
-                "ล่องเรือลงไปใต้ทะเลตามหาสมบัติ ฉากรอบตัวเป็นจอยักษ์ผสมหุ่นเคลื่อนไหวจนแยกไม่ออกว่าอันไหนจริงอันไหนจอ",
-              howItWorks:
-                "เรือวิ่งด้วยระบบแม่เหล็กใต้น้ำ เดินหน้า-ถอยหลัง-หมุนด้านข้างได้ ไม่มีช่วงตกแรง เปียกน้อยมาก",
-              warning:
-                "ฉากมืดสลับเสียงดังและหุ่นขนาดใหญ่โผล่ใกล้ตัว เด็กเล็กบางคนกลัว เปียกแค่ละอองน้ำ",
-              duration: "~6 นาที",
-              wait: "40–70 นาที",
-              intensity: "กลาง"
-            },
-            {
-              id: "d2-canoes",
-              name: "Explorer Canoes",
-              nameZh: "探险家独木舟",
-              image: "assets/images/rides/d2-canoes.jpg",
-              kind: "Interactive ride",
-              wet: "ละอองน้ำจากไม้พาย",
-              description:
-                "พายเรือแคนูจริงๆ รอบอ่าวโจรสลัด",
-              howItWorks:
-                "ทุกคนบนเรือต้องช่วยพายตามจังหวะที่เจ้าหน้าที่นับ เหนื่อยพอสมควร เปิดเฉพาะบางช่วงเวลาและงดถ้าฝนตก",
-              warning:
-                "ต้องช่วยกันพายจริง ไม่เหมาะถ้าปวดไหล่หรือแขน และงดให้บริการเมื่อฝนตกหรือลมแรง",
-              duration: "~10 นาที",
-              wait: "20–40 นาที",
-              intensity: "กลาง (ต้องออกแรง)"
-            },
-            {
-              id: "d2-jack-stunt",
-              name: "Eye of the Storm: Captain Jack's Stunt Spectacular",
-              nameZh: "风暴来临－杰克船长之惊天特技大冒险",
-              image: "assets/images/rides/d2-jack-stunt.jpg",
-              kind: "Stunt show",
-              wet: "แถวหน้าอาจโดนละอองน้ำ",
-              when: "หลายรอบต่อวัน ช่วงบ่าย",
-              description:
-                "โชว์ผาดโผนของกัปตันแจ็ค มีไฟ น้ำ และฉากบู๊บนเวที",
-              howItWorks:
-                "โรงละครในร่ม มีรอบเวลาแน่นอน เช็ครอบในแอปแล้วไปนั่งก่อนเริ่มสัก 15 นาที",
-              warning:
-                "มีเอฟเฟกต์ไฟและระเบิดเสียงดัง แถวหน้าโดนละอองน้ำ เด็กเล็กควรนั่งไกลเวทีหน่อย",
-              duration: "~20 นาที",
-              wait: "ไปก่อนรอบ 15–20 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-shipwreck",
-              name: "Shipwreck Shore",
-              nameZh: "沉船海滩",
-              image: "assets/images/rides/d2-shipwreck.jpg",
-              kind: "Play area",
-              wet: "เปียกแน่ ถ้าลงเล่น",
-              description:
-                "ลานน้ำพุซากเรือให้เด็กวิ่งเล่น มีปืนฉีดน้ำและวงล้อให้หมุน",
-              howItWorks:
-                "เข้าเล่นได้อิสระไม่ต้องต่อคิว เตรียมเสื้อสำรองถ้าปล่อยเด็กลงเล่นจริงจัง",
-              warning:
-                "เป็นลานน้ำสำหรับเด็ก เตรียมชุดเปลี่ยนหรือผ้าเช็ดตัวไปด้วย",
-              wait: "เข้าเล่นได้เลย",
-              intensity: "เบา"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-fantasyland",
-        type: "park",
-        title: "Fantasyland",
-        titleZh: "梦幻世界",
-        thumbnail: "assets/images/activities/d2-fantasyland.jpg",
-        icon: "landmark",
-        park: {
-          story:
-            "โซนเทพนิยายรอบ Enchanted Storybook Castle ปราสาทที่ใหญ่ที่สุดในบรรดาสวนดิสนีย์ทั่วโลก และเป็นหลังเดียวที่ไม่ได้อุทิศให้เจ้าหญิงองค์ใดองค์หนึ่ง แต่รวมเจ้าหญิงทุกคนไว้ด้วยกัน ข้างในปราสาทเดินเข้าไปได้จริง",
-          characters: ["snow-white", "peter-pan", "winnie-the-pooh", "alice", "cinderella", "elsa", "anna"],
-          tip:
-            "โซนนี้เครื่องเล่นเยอะที่สุดในสวน เล่นครบยากในวันเดียว ถ้าเวลาจำกัดให้เลือก Seven Dwarfs Mine Train กับ Voyage to the Crystal Grotto เป็นหลัก",
-          rides: [
-            {
-              id: "d2-mine-train",
-              name: "Seven Dwarfs Mine Train",
-              nameZh: "七个小矮人矿山车",
-              image: "assets/images/rides/d2-mine-train.jpg",
-              kind: "Roller coaster",
-              description:
-                "รถรางเหมืองแร่ของคนแคระทั้งเจ็ด วิ่งสลับระหว่างกลางแจ้งกับในเหมืองที่มีฉากคนแคระร้องเพลงทำงาน",
-              howItWorks:
-                "ตัวรถแกว่งซ้าย-ขวาได้อิสระตามโค้ง ไม่มีหัวตีลังกาและไม่มีช่วงดิ่ง เหมาะเป็นรถไฟเหาะคันแรกสำหรับคนไม่ชอบแรงมาก",
-              warning:
-                "ตัวรถแกว่งซ้าย-ขวาแรงกว่ารถไฟเหาะทั่วไป คนปวดหลังหรือคอควรเลี่ยง",
-              duration: "~3 นาที",
-              wait: "60–140 นาที",
-              intensity: "กลาง"
-            },
-            {
-              id: "d2-peter-pan",
-              name: "Peter Pan's Flight",
-              nameZh: "小飞侠天空奇遇",
-              image: "assets/images/rides/d2-peter-pan.jpg",
-              kind: "Dark ride",
-              description:
-                "นั่งเรือเหาะลอยเหนือกรุงลอนดอนยามค่ำและเกาะเนเวอร์แลนด์",
-              howItWorks:
-                "เรือแขวนจากรางด้านบน ลอยผ่านฉากจำลองช้าๆ ไม่มีตกหรือหมุน เด็กเล็กนั่งได้",
-              duration: "~3 นาที",
-              wait: "40–60 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-crystal-grotto",
-              name: "Voyage to the Crystal Grotto",
-              nameZh: "晶彩奇航",
-              image: "assets/images/rides/d2-crystal-grotto.jpg",
-              kind: "Boat ride",
-              wet: "ละอองน้ำจากน้ำพุ",
-              description:
-                "ล่องเรือรอบปราสาทผ่านฉากจากหลายเรื่อง (อะลาดิน เงือกน้อย มู่หลาน) แล้วลอดเข้าถ้ำคริสตัลใต้ปราสาท",
-              howItWorks:
-                "นั่งเรือเปิดโล่ง มีน้ำพุพุ่งข้ามหัวเป็นจังหวะ เปียกเล็กน้อย ไม่มีข้อจำกัดใดๆ",
-              warning:
-                "น้ำพุพุ่งข้ามหัวเรือเป็นจังหวะ นั่งริมอาจโดนละออง",
-              duration: "~6 นาที",
-              wait: "25–40 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-pooh",
-              name: "The Many Adventures of Winnie the Pooh",
-              nameZh: "小熊维尼历险记",
-              image: "assets/images/rides/d2-pooh.jpg",
-              kind: "Dark ride",
-              description:
-                "นั่งกระถางน้ำผึ้งผ่านเรื่องราวคืนพายุในป่าร้อยเอเคอร์",
-              howItWorks:
-                "รถวิ่งบนรางในอาคาร มีช่วงหมุนเบาๆ ตอนฉากฝัน เหมาะกับเด็กมาก",
-              duration: "~4 นาที",
-              wait: "30–45 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-hunny-pot",
-              name: "Hunny Pot Spin",
-              nameZh: "旋转疯蜜罐",
-              image: "assets/images/rides/d2-hunny-pot.jpg",
-              kind: "Spinner",
-              description:
-                "ถ้วยหมุนเวอร์ชันกระถางน้ำผึ้งของวินนี่",
-              howItWorks:
-                "มีพวงมาลัยกลางกระถาง ยิ่งหมุนเองยิ่งเวียนหัว จะปล่อยให้หมุนเองเฉยๆ ก็ได้",
-              warning:
-                "ยิ่งหมุนพวงมาลัยยิ่งแรง คนเมาง่ายให้ปล่อยหมุนเองอย่างเดียว",
-              duration: "~1.5 นาที",
-              wait: "15–30 นาที",
-              intensity: "กลาง"
-            },
-            {
-              id: "d2-alice-maze",
-              name: "Alice in Wonderland Maze",
-              nameZh: "爱丽丝梦游仙境迷宫",
-              image: "assets/images/rides/d2-alice-maze.jpg",
-              kind: "Walk-through",
-              description:
-                "เขาวงกตพุ่มไม้ธีมอลิซฉบับหนังคนแสดง มีราชินีโพแดงรออยู่ปลายทาง",
-              howItWorks:
-                "เดินเองตามทาง ไม่มีคิวจริงจัง ใช้เวลา 15–20 นาที กลางแจ้งทั้งหมด แดดแรงตอนบ่าย",
-              warning:
-                "กลางแจ้งทั้งหมด ไม่มีร่มเงา เลี่ยงช่วงเที่ยง-บ่ายที่แดดแรง",
-              wait: "เดินเข้าได้เลย",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-once-upon-a-time",
-              name: "“Once Upon a Time” Adventure",
-              nameZh: "漫游童话时光",
-              image: "assets/images/rides/d2-once-upon-a-time.jpg",
-              kind: "Walk-through",
-              description:
-                "เดินเข้าไปข้างในปราสาท ชมเรื่องสโนว์ไวท์ผ่านฉากและภาพฉายบนผนัง มีเฉพาะที่เซี่ยงไฮ้",
-              howItWorks:
-                "เดินตามทางเดินในปราสาทเป็นรอบๆ ไม่มีที่นั่ง ใช้เวลาราว 10 นาที",
-              wait: "10–20 นาที",
-              intensity: "เบา"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-toy-story-land",
-        type: "park",
-        title: "Disney·Pixar Toy Story Land",
-        titleZh: "迪士尼·皮克斯玩具总动员",
-        thumbnail: "assets/images/activities/d2-toy-story-land.jpg",
-        icon: "park",
-        park: {
-          story:
-            "ย่อส่วนให้เรารู้สึกตัวเล็กเท่าทหารพลาสติกในสวนหลังบ้านของแอนดี้ ทุกอย่างรอบตัวถูกขยายใหญ่ ทั้งไม้บล็อก ลูกเต๋า และกล่องของเล่น",
-          characters: ["woody", "buzz", "jessie", "rex", "slinky"],
-          tip:
-            "โซนนี้เครื่องเล่นสั้นและคิวเดินเร็ว เหมาะแทรกช่วงบ่ายที่โซนอื่นคนแน่น",
-          rides: [
-            {
-              id: "d2-rex-racer",
-              name: "Rex's Racer",
-              nameZh: "抱抱龙冲天赛车",
-              image: "assets/images/rides/d2-rex-racer.jpg",
-              kind: "Shuttle ride",
-              description:
-                "รถแข่งของเร็กซ์วิ่งกลับไปกลับมาบนรางรูปตัว U จนเกือบตั้งฉากกับพื้น",
-              howItWorks:
-                "รถวิ่งขึ้นไปสุดปลายรางทั้งสองข้างสลับกัน มีช่วงตัวลอยตอนถึงยอด แรงกว่าหน้าตาที่เห็นมาก",
-              warning:
-                "มีช่วงตัวลอยแรงกว่าที่หน้าตาเครื่องเล่นบอก คนปวดหลังหรือกลัวความสูงเลี่ยง ถือแว่นและหมวกให้แน่น",
-              duration: "~1.5 นาที",
-              wait: "40–60 นาที",
-              intensity: "แรง"
-            },
-            {
-              id: "d2-slinky",
-              name: "Slinky Dog Spin",
-              nameZh: "弹簧狗团团转",
-              image: "assets/images/rides/d2-slinky.jpg",
-              kind: "Family ride",
-              description:
-                "นั่งบนตัวสลิงกี้ที่ขดตัวหมุนวนรอบกองไม้บล็อก",
-              howItWorks:
-                "หมุนขึ้น-ลงเบาๆ ไม่มีเหวี่ยง เหมาะกับเด็กเล็กและคนที่ไม่เอาแรง",
-              duration: "~2 นาที",
-              wait: "30–45 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-woody-roundup",
-              name: "Woody's Round-Up",
-              nameZh: "胡迪牛仔嘉年华",
-              image: "assets/images/rides/d2-woody-roundup.jpg",
-              kind: "Family ride",
-              description:
-                "รถลากคาวบอยหมุนวนเป็นวงพร้อมเพลงประจำโซน",
-              howItWorks:
-                "หมุนเร็วปานกลางและเหวี่ยงออกด้านข้าง ถือกระเป๋าและแว่นให้แน่นหน่อย",
-              warning:
-                "เหวี่ยงออกด้านข้างตลอดรอบ ของในกระเป๋ากางเกงหลุดง่าย",
-              duration: "~2 นาที",
-              wait: "20–35 นาที",
-              intensity: "กลาง"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-gardens-of-imagination",
-        type: "park",
-        title: "Gardens of Imagination",
-        titleZh: "奇想花园",
-        thumbnail: "assets/images/activities/d2-gardens-of-imagination.png",
-        icon: "park",
-        park: {
-          story:
-            "สวนวงกลมรอบปราสาทกลางสวนสนุก เป็นโซนที่เซี่ยงไฮ้มีที่เดียวในโลก แนวคิดคือสวนจีนผสมกับจินตนาการของดิสนีย์ ใช้เป็นทางผ่านไปโซนอื่นและเป็นจุดดูขบวนพาเหรดที่ดีที่สุด",
-          characters: ["mickey", "dumbo"],
-          tip:
-            "“Garden of the Twelve Friends” เอาสัตว์ 12 ราศีจีนมาจับคู่กับตัวละครดิสนีย์/พิกซาร์ เช่น ปีชวด = มิกกี้ ปีขาล = ทิกเกอร์ เป็นมุมถ่ายรูปที่คนไทยชอบ",
-          rides: [
-            {
-              id: "d2-carousel",
-              name: "Fantasia Carousel",
-              nameZh: "幻想曲旋转木马",
-              image: "assets/images/rides/d2-carousel.jpg",
-              kind: "Family ride",
-              description:
-                "ม้าหมุนขนาดใหญ่กลางสวน ธีมจากการ์ตูนเรื่อง Fantasia",
-              howItWorks:
-                "เลือกม้าหรือรถม้าสำหรับคนนั่งรถเข็นได้ หมุนรอบเดียวประมาณ 2 นาที เด็กเล็กนั่งได้",
-              duration: "~2 นาที",
-              wait: "10–20 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-dumbo",
-              name: "Dumbo the Flying Elephant",
-              nameZh: "小飞象",
-              image: "assets/images/rides/d2-dumbo.jpg",
-              kind: "Spinner",
-              description:
-                "นั่งดัมโบ้บินวนเป็นวงกลม เครื่องเล่นคลาสสิกที่มีในทุกสวนดิสนีย์",
-              howItWorks:
-                "มีคันโยกในตัวเครื่องให้กดขึ้น-ลงเองระหว่างหมุน เด็กต้องมีผู้ใหญ่นั่งด้วย",
-              warning:
-                "แดดแรงตอนกลางวันเพราะเป็นคิวกลางแจ้ง ไปช่วงเช้าหรือหลังพระอาทิตย์ตกจะสบายกว่า",
-              duration: "~2 นาที",
-              wait: "20–35 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-twelve-friends",
-              name: "Garden of the Twelve Friends",
-              nameZh: "十二朋友园",
-              image: "assets/images/rides/d2-twelve-friends.jpg",
-              kind: "Walk-through",
-              description:
-                "สวนโมเสกที่จับคู่ 12 นักษัตรจีนกับตัวละครดิสนีย์และพิกซาร์",
-              howItWorks:
-                "เดินชมได้ตลอดเวลา ไม่ต้องต่อคิว หาปีเกิดตัวเองแล้วถ่ายรูปคู่",
-              wait: "เดินชมได้เลย",
-              intensity: "เบา"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-mickey-avenue",
-        type: "park",
-        title: "Mickey Avenue",
-        titleZh: "米奇大街",
-        thumbnail: "assets/images/activities/d2-mickey-avenue.webp",
-        icon: "shopping",
-        park: {
-          story:
-            "ถนนสายแรกหลังผ่านประตูสวนสนุก เป็นเมืองเล็กๆ ที่มิกกี้กับผองเพื่อนอาศัยอยู่ หน้าร้านแต่ละหลังออกแบบตามบุคลิกของตัวละครแต่ละตัว ไม่มีเครื่องเล่น แต่เป็นจุดเจอตัวละครและร้านของที่ระลึกใหญ่ที่สุดในสวน",
-          characters: ["mickey", "minnie", "donald", "daisy", "goofy", "pluto"],
-          tip:
-            "ขาเข้าคนแน่นมากเพราะทุกคนหยุดถ่ายรูป แนะนำให้เดินผ่านไปเล่นเครื่องเล่นฮิตก่อนตอนเช้า แล้วค่อยย้อนมาช้อปตอนเย็น (ร้านยังเปิดต่ออีกพักหลังสวนปิด)",
-          rides: [
-            {
-              id: "d2-meet-mickey",
-              name: "Meet Mickey & Friends",
-              nameZh: "与米奇和朋友们见面",
-              image: "assets/images/rides/d2-meet-mickey.jpg",
-              kind: "Meet & greet",
-              description:
-                "จุดถ่ายรูปกับตัวละครหลัก กระจายอยู่ตามหน้าร้านต่างๆ บนถนนสายนี้",
-              howItWorks:
-                "ต่อคิวหน้าจุดที่มีป้ายตัวละคร เจ้าหน้าที่ช่วยถ่ายรูปให้ด้วยกล้องของเราได้",
-              warning:
-                "คิวกลางแจ้งและยาว เตรียมร่มหรือหมวกถ้ามาช่วงบ่าย",
-              wait: "20–45 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-avenue-shops",
-              name: "Avenue M Arcade & shops",
-              nameZh: "米奇大街商店",
-              image: "assets/images/rides/d2-avenue-shops.jpg",
-              kind: "Shopping",
-              description:
-                "แถวร้านของที่ระลึกยาวตลอดสองฝั่ง ตั้งแต่หูมิกกี้ ตุ๊กตา ไปจนถึงขนมกล่องสวยไว้ฝากคนที่บ้าน",
-              howItWorks:
-                "จ่ายด้วย Alipay หรือ WeChat Pay สะดวกที่สุด บัตรต่างประเทศบางใบใช้ได้แต่ช้ากว่า",
-              wait: "เข้าได้เลย",
-              intensity: "เบา"
-            }
-          ]
-        }
-      },
-      {
-        id: "d2-shows",
-        type: "park",
-        title: "Shows & Parade — 6 รายการ",
-        titleZh: "巡游与演出",
-        thumbnail: "assets/images/activities/d2-shows.jpg",
-        icon: "ticket",
-        park: {
-          tip:
-            "ปี 2026 เป็นปีครบรอบ 10 ปีของสวน (“With You, It's Magic+” เริ่ม 20 มี.ค. 2026) พาเหรดและโชว์ปิดสวนมีฉากพิเศษเพิ่ม รอบเวลาด้านล่างเป็นค่าประมาณ ให้ยึดรอบจริงในแอป Shanghai Disney Resort ของวันนั้นเป็นหลัก",
-          rides: [
-            {
-              id: "d2-parade",
-              name: "Mickey's Storybook Express",
-              nameZh: "米奇童话专列",
-              image: "assets/images/rides/d2-parade.jpg",
-              kind: "Parade",
-              when: "ประมาณ 12:15 และ 15:15 (วันละ 2 รอบ)",
-              description:
-                "ขบวนพาเหรดกลางวัน รถแต่ละคันเป็นตู้รถไฟของแต่ละเรื่อง ปี 2026 เพิ่มขบวนธีม Zootopia และ Duffy & Friends พร้อมพรีพาเหรด “FriendSHIP!”",
-              howItWorks:
-                "เดินผ่านหลายโซน จุดที่ดีที่สุดคือ Gardens of Imagination ไปนั่งจองที่ริมทางล่วงหน้า 30–45 นาที",
-              warning:
-                "ต้องนั่งรอริมทางบนพื้นแข็ง เอาผ้าหรือถุงรองนั่งไปด้วย และห้ามกั้นพื้นที่ทิ้งไว้ก่อนเวลา",
-              duration: "~20 นาที",
-              wait: "ไปจองที่ 30–45 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-heart-of-magic",
-              name: "The Heart of Magic",
-              nameZh: "心之魔法",
-              image: "assets/images/rides/d2-heart-of-magic.jpg",
-              kind: "Castle stage show",
-              when: "หลายรอบต่อวัน ช่วงสาย–บ่าย",
-              description:
-                "โชว์เวทีหน้าปราสาท เปิดตัว 20 มี.ค. 2026 ฉลองครบรอบ 10 ปี เล่าเป็น 4 องก์ มีตัวละครจาก 9 เรื่อง ทั้ง Cinderella, Frozen, Mulan, Hercules, Coco และ Turning Red",
-              howItWorks:
-                "ยืนดูที่ลานหน้าปราสาท ไม่ต้องจองบัตร ไปยืนก่อนรอบ 20–30 นาทีถ้าอยากได้มุมกลาง",
-              duration: "~20 นาที",
-              wait: "ไปยืนก่อน 20–30 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-illuminate",
-              name: "ILLUMINATE! A Nighttime Celebration",
-              nameZh: "点亮奇梦：夜光幻影秀",
-              image: "assets/images/rides/d2-illuminate.jpg",
-              kind: "Night show",
-              when: "รอบเดียว ก่อนสวนปิด (ราว 20:00–21:00)",
-              description:
-                "โชว์ปิดสวน ยิงภาพลงบนปราสาททั้งหลังพร้อมเลเซอร์ น้ำพุ และพลุ ปี 2026 เพิ่มช่วงจบพิเศษฉลอง 10 ปี เป็นไฮไลต์ของทั้งวัน",
-              howItWorks:
-                "ยืนดูได้ทั่วลานหน้าปราสาท ยิ่งใกล้กลางลานยิ่งเห็นเต็มตา ไปยืนรอราว 30 นาทีก่อนเริ่ม",
-              warning:
-                "มีพลุและเสียงดัง เด็กเล็กอาจตกใจ พอจบคนออกพร้อมกันทั้งสวน เผื่อเวลาออกจากสวนอีก 30–45 นาที",
-              duration: "~15 นาที",
-              wait: "ไปยืนก่อน 30 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-show-jack",
-              name: "Eye of the Storm: Captain Jack's Stunt Spectacular",
-              nameZh: "风暴来临－杰克船长之惊天特技大冒险",
-              image: "assets/images/rides/d2-show-jack.jpg",
-              kind: "Stunt show",
-              when: "หลายรอบต่อวัน ช่วงบ่าย",
-              description:
-                "โชว์ผาดโผนในโรงละครที่ Treasure Cove (รายละเอียดเต็มอยู่ในโซน Treasure Cove ด้านบน)",
-              howItWorks:
-                "โรงในร่ม มีที่นั่ง เช็ครอบในแอปแล้วไปก่อนเริ่ม 15 นาที",
-              duration: "~20 นาที",
-              wait: "ไปก่อนรอบ 15 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-show-tarzan",
-              name: "Tarzan: Call of the Jungle",
-              nameZh: "人猿泰山：丛林的呼唤",
-              image: "assets/images/rides/d2-show-tarzan.jpg",
-              kind: "Acrobatic show",
-              when: "หลายรอบต่อวัน ช่วงสาย–บ่าย",
-              description:
-                "โชว์กายกรรมจีนที่ Adventure Isle (รายละเอียดเต็มอยู่ในโซน Adventure Isle ด้านบน)",
-              howItWorks:
-                "โรงในร่ม มีที่นั่ง เช็ครอบในแอปแล้วไปก่อนเริ่ม 15 นาที",
-              duration: "~25 นาที",
-              wait: "ไปก่อนรอบ 15 นาที",
-              intensity: "เบา"
-            },
-            {
-              id: "d2-show-stitch",
-              name: "Stitch Encounter",
-              nameZh: "史迪奇宝宝",
-              image: "assets/images/rides/d2-show-stitch.jpg",
-              kind: "Interactive show",
-              when: "รอบต่อเนื่องเกือบทั้งวัน",
-              description:
-                "โชว์คุยโต้ตอบกับสติชที่ Tomorrowland (รายละเอียดเต็มอยู่ในโซน Tomorrowland ด้านบน)",
-              howItWorks:
-                "โรงเล็กในร่ม เดินเข้าได้เกือบทุกรอบ ใช้เป็นที่พักขาช่วงบ่ายได้ดี",
-              duration: "~15 นาที",
-              wait: "เดินเข้าได้เกือบทุกรอบ",
-              intensity: "เบา"
-            }
-          ]
-        }
-      }
-,
-      {
-        id: "d2-lunch",
-        type: "restaurant",
-        time: "12:30",
-        title: "Lunch @ Disney Town",
-        titleZh: "午餐 · 迪士尼小镇",
-        icon: "food",
-        restaurantId: "restaurant-009",
-        nearbyRestaurantIds: ["restaurant-009", "restaurant-010"]
-      },
-      {
-        id: "d2-dinner",
-        type: "restaurant",
-        time: "18:00",
-        title: "Dinner",
-        titleZh: "晚餐",
-        icon: "food",
-        restaurantId: "restaurant-016",
-        nearbyRestaurantIds: ["restaurant-016", "restaurant-005"]
-      },
-      {
-        id: "d2-club",
-        thumbnail: "assets/images/activities/d2-club.jpg",
-        type: "activity",
-        time: "20:00",
-        title: "M1NT Club",
-        titleZh: "M1NT 夜店",
-        icon: "landmark",
-        details: {
-          description:
-            "คลับชั้น 24 มีระเบียงเห็นวิวเมืองและตู้ปลาฉลามยาวที่ทางเข้า ข้อสำคัญคือมีกฎการแต่งตัวเข้มงวด ห้ามกางเกงขาสั้นและรองเท้าผ้าใบ ถ้ามาจากดิสนีย์ต้องแวะเปลี่ยนชุดที่โรงแรมก่อน ฟลอร์คลับเปิดพุธ–เสาร์ 21:00 (6 พ.ย. เป็นวันศุกร์ เปิดปกติ) ส่วนเลานจ์และร้านอาหารเปิดทุกวัน 18:00 มาถึง 20:00 จะได้นั่งเลานจ์ก่อน",
-          location: "24/F, 318 Fuzhou Road (ตัดถนน Shandong Road), Huangpu District",
-          metroStation: "East Nanjing Road"
-        }
-      },
-      {
-        id: "d2-back-hotel",
-        type: "other",
-        time: "23:00",
-        title: "Back to Lechao Hotel",
-        titleZh: "返回酒店",
-        icon: "hotel",
-        details: {
-          description:
-            "จาก M1NT กลับโรงแรมราว 2.5 กม. เลยเวลารถไฟฟ้าเที่ยวสุดท้ายแล้ว ให้เรียก DiDi ราว ¥20–30 หรือเดินก็ได้ราว 30 นาที",
-          location: "Lechao Hotel, 333 Huanghe Road, Huangpu District"
-        }
+        "id": "d1-stop-03",
+        "type": "other",
+        "time": "23:00",
+        "title": "รถรับส่งฟรี SKYBIRD และเช็กอิน",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 23:00–23:50 · แจ้งโรงแรมเมื่อถึง; จุดนัดพบตามอาคารผู้โดยสาร: T2 Gate 46 L3 หรือ T3 Gate 63 L4 ตามข้อความโรงแรม",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%98%89%E8%99%B9%E9%85%92%E5%BA%97+%E5%B9%BF%E5%B7%9E%E7%99%BD%E4%BA%91%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "嘉虹酒店 广州白云国际机场"
       }
     ]
   },
   {
-    id: "day-3",
-    dayNumber: 3,
-    date: "2026-11-07",
-    locationId: "shanghai",
-    weather: {
-      forecast: "Cloudy",
-      temperature: "9–17°C",
-      rain: "30%",
-      humidity: "72%",
-      wind: "15 km/h",
-      feelsLike: "19°C",
-      uvIndex: 3
+    "id": "day-2",
+    "dayNumber": 2,
+    "date": "2026-12-06",
+    "locationId": "tianjin",
+    "briefing": {
+      "title": "ต่อเครื่อง PKX และเที่ยวเทียนจินตอนค่ำ",
+      "intro": "บิน CAN → PKX, ต่อรถไฟความเร็วสูงลง Tianjin West, เที่ยวริม Haihe",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Vienna Hotel Tianjin"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "เผื่อเวลาเที่ยววันแรกตามความล้าจากเครื่องบิน"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "วันที่ 6 มีโอกาสฝน/หิมะในพยากรณ์ก่อนหน้า จัดเสื้อกันหนาวและรองเท้าไม่ลื่น"
+        }
+      ]
     },
-    items: [
+    "items": [
       {
-        id: "d3-breakfast",
-        type: "restaurant",
-        time: "08:00",
-        title: "Breakfast & Coffee",
-        titleZh: "早餐 · 咖啡",
-        icon: "food",
-        restaurantId: "restaurant-008",
-        nearbyRestaurantIds: ["restaurant-008", "restaurant-001", "restaurant-002"]
-      },
-      {
-        id: "d3-longhua",
-        thumbnail: "assets/images/activities/d3-longhua.webp",
-        type: "activity",
-        time: "09:30",
-        title: "Longhua Temple",
-        titleZh: "龙华寺",
-        icon: "landmark",
-        details: {
-          description:
-            "วัดพุทธที่เก่าแก่ที่สุดของเซี่ยงไฮ้ อายุกว่า 1,700 ปี มีเจดีย์เก่าตั้งอยู่ฝั่งตรงข้ามถนน เปิด 07:00–16:30 ทุกวัน เดินในลานวัดฟรี แต่เข้าวิหารหลักต้องมีตั๋ว ไป: (1) สาย 1 Xinzha Road ลงใต้ 3 สถานีถึง South Shaanxi Road (2) ต่อสาย 12 ถึง Longhua ออกทางออก 3 วัดอยู่ตรงข้ามถนนพอดี",
-          location: "2853 Longhua Road, Xuhui District",
-          metroStation: "Longhua (Line 11/12)",
-          metroExit: "3",
-          entranceFee: "¥10"
+        "id": "d2-stop-01",
+        "type": "other",
+        "time": "04:25",
+        "title": "Shuttle จาก SKYBIRD ไปสนามบิน CAN",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 04:25–05:15 · เป้าขึ้นรถรอบ ~04:45 ที่โรงแรมให้ข้อมูล"
         }
       },
       {
-        id: "d3-wukang",
-        thumbnail: "assets/images/activities/d3-wukang.jpg",
-        type: "activity",
-        time: "11:30",
-        title: "Wukang Mansion",
-        titleZh: "武康大楼",
-        icon: "landmark",
-        details: {
-          description:
-            "ตึกอพาร์ตเมนต์ปี 1924 ทรงหัวเรือตั้งอยู่ตรงห้าแยก เป็นจุดถ่ายรูปดังที่สุดของย่านสัมปทานฝรั่งเศสเดิม มุมถ่ายอยู่ฝั่งตรงข้ามถนน ชั้นล่างมี Old Mai Cafe นั่งมองตึกได้ คนเยอะช่วงบ่ายวันหยุด ไป: สาย 11 จาก Longhua → Jiao Tong University ออกทางออก 1 แล้วเดิน",
-          location: "1850 Huaihai Middle Road, Xuhui District",
-          metroStation: "Jiao Tong University (Line 10/11)",
-          metroExit: "1",
-          entranceFee: "ฟรี (ชมจากภายนอก)"
-        }
+        "id": "d2-cz3101",
+        "type": "flight",
+        "time": "08:00",
+        "title": "China Southern CZ3101 CAN → PKX",
+        "airline": "China Southern Airlines",
+        "flightNumber": "CZ3101",
+        "departureAirport": "CAN",
+        "departureTime": "08:00",
+        "arrivalAirport": "PKX",
+        "arrivalTime": "11:00"
       },
       {
-        id: "d3-anfu",
-        type: "activity",
-        time: "12:30",
-        title: "Anfu Road Caf\u00e9 Walk",
-        titleZh: "安福路 · 咖啡街",
-        icon: "shopping",
-        details: {
-          description:
-            "ถนนสายคาเฟ่และร้านเสื้อผ้าในย่านเก่า ต้นไม้คลุมทั้งถนน เดินต่อจากตึกอู่คังมาได้เลยไม่ต้องขึ้นรถ ร้านที่คนแวะ: % Arabica, 13DE MARZO (คาเฟ่ธีมหมี ได้ตุ๊กตาหมีติดถุง), Corner Cone (เจลาโตปั้นเป็นรูป) เลี่ยงบ่ายวันหยุดถ้าไม่อยากเจอคนแน่น",
-          location: "Anfu Road, Xuhui District",
-          entranceFee: "ฟรี"
-        }
+        "id": "d2-stop-03",
+        "type": "other",
+        "time": "11:00",
+        "title": "ลงเครื่อง รับสัมภาระ และเดินไปสถานีรถไฟ Daxing",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 11:00–12:45 · กรอบเวลาเผื่อ; มีเพียง 2 ชม. 2 นาทีจนรถไฟออก",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A7%E5%85%B4%E6%9C%BA%E5%9C%BA%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "大兴机场站"
       },
       {
-        id: "d3-lunch",
-        type: "restaurant",
-        time: "13:30",
-        title: "Lunch",
-        titleZh: "午餐",
-        icon: "food",
-        restaurantId: "restaurant-012",
-        nearbyRestaurantIds: ["restaurant-012", "restaurant-013", "restaurant-014", "restaurant-007"]
+        "id": "d2-stop-04",
+        "type": "other",
+        "time": "13:02",
+        "title": "รถไฟ G8843: Daxing Airport → Tianjin West",
+        "icon": "train",
+        "details": {
+          "description": "ยืนยันตั๋วแล้ว · 13:02–13:56 (54 นาที) · มีเวลา 2 ชั่วโมง 2 นาทีหลังเที่ยวบินถึง PKX 11:00; เผื่อรับกระเป๋า/เดินสถานี/ตรวจความปลอดภัย; การเปลี่ยนตั๋วขึ้นกับเงื่อนไข 12306 · ชั้น 2 เคยเห็นเริ่มที่ ¥46.5 ต่อคน (ราคาอ้างอิง)",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E8%A5%BF%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "天津西站"
       },
       {
-        id: "d3-xintiandi",
-        thumbnail: "assets/images/activities/d3-xintiandi.webp",
-        type: "activity",
-        time: "15:30",
-        title: "Xintiandi",
-        titleZh: "新天地",
-        icon: "shopping",
-        details: {
-          description:
-            "ย่านตึกอิฐ shikumen เก่าที่รีโนเวตเป็นร้านค้า คาเฟ่ และร้านอาหาร เดินสบายร่มรื่นและสะอาด เหมาะพักขาช่วงบ่ายก่อนไปมื้อเย็น ไป: สาย 10 จาก Jiao Tong University → Xintiandi ออกทางออก 6",
-          location: "Lane 181 Taicang Road, Huangpu District",
-          metroStation: "Xintiandi",
-          metroExit: "6",
-          entranceFee: "ฟรี",
-          referenceUrl: "https://www.lemon8-app.com/@knpofficialy/7533463962302611985?region=th",
-          referenceLabel: "Lemon8 Review"
-        }
+        "id": "d2-stop-05",
+        "type": "other",
+        "time": "14:10",
+        "title": "ไป Vienna Hotel / เช็กอิน",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 14:10–15:30 · Didi หรือ Metro Line 6 → Jinzhonghe Dajie → Line 5 → Yixingbubei",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E7%BB%B4%E4%B9%9F%E7%BA%B3%E9%85%92%E5%BA%97+%E5%A4%A9%E6%B4%A5%E5%AE%9C%E5%85%B4%E5%9F%A0%E5%8C%97%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "维也纳酒店 天津宜兴埠北地铁站"
       },
       {
-        id: "d3-matcha-break",
-        type: "restaurant",
-        time: "16:30",
-        title: "Matcha Break",
-        titleZh: "抹茶时间",
-        icon: "food",
-        restaurantId: "restaurant-017",
-        nearbyRestaurantIds: ["restaurant-017"]
+        "id": "d2-stop-06",
+        "type": "activity",
+        "time": "17:00",
+        "title": "Italian Style Town",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 17:00–18:00 · ย่านสถาปัตยกรรมสไตล์ยุโรป · Metro/Didi จากโรงแรม",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E6%84%8F%E5%BC%8F%E9%A3%8E%E6%83%85%E5%8C%BA&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "天津意式风情区"
       },
       {
-        id: "d3-dinner",
-        type: "restaurant",
-        time: "18:00",
-        title: "Dinner @ Yuyuan Bazaar",
-        titleZh: "晚餐 · 豫园商城",
-        icon: "food",
-        restaurantId: "restaurant-003",
-        nearbyRestaurantIds: ["restaurant-003", "restaurant-015"]
+        "id": "d2-stop-07",
+        "type": "activity",
+        "time": "18:00",
+        "title": "Haihe River + Jiefang Bridge",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 18:00–19:00 · เดินชมแสงไฟและถ่ายภาพริมแม่น้ำ",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E8%A7%A3%E6%94%BE%E6%A1%A5&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "解放桥"
       },
       {
-        id: "d3-lujiazui",
-        thumbnail: "assets/images/activities/d3-lujiazui.jpg",
-        type: "activity",
-        time: "20:00",
-        title: "Lujiazui Night View \u2014 Waterfront",
-        titleZh: "陆家嘴夜景 · 滨江",
-        icon: "landmark",
-        details: {
-          description:
-            "ข้ามไปฝั่งผู่ตงเพื่อถ่ายวิวกลางคืน จากทางเดินเลียบน้ำเห็นครบสามอย่างในเฟรมเดียว: หอไข่มุกตะวันออก, Shanghai Tower และเดอะบันด์ฝั่งตรงข้ามแม่น้ำ ไฟเปิดครบตั้งแต่ราวหกโมงเย็น ริมน้ำลมแรงกว่าในเมือง เอาเสื้อกันลมไปด้วย",
-          location: "Lujiazui Riverside Promenade, Pudong New Area",
-          metroStation: "Lujiazui (Line 2)",
-          entranceFee: "ฟรี"
-        }
+        "id": "d2-stop-08",
+        "type": "activity",
+        "time": "19:00",
+        "title": "Tianjin Eye / Jingang Bridge (ถ่ายภาพ)",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 19:00–20:00 · เน้นถ่ายภาพกลางคืน; สถานะขึ้นชิงช้าและไฟประดับต้องตรวจหน้างาน",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E4%B9%8B%E7%9C%BC&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "天津之眼"
       },
       {
-        id: "d3-back-hotel",
-        type: "other",
-        time: "22:00",
-        title: "Back to Lechao Hotel",
-        titleZh: "返回酒店",
-        icon: "hotel",
-        details: {
-          description:
-            "กลับ: (1) สาย 2 Lujiazui → People\u2019s Square (2) สาย 1 → Xinzha Road ทางออก 6",
-          location: "Lechao Hotel, 333 Huanghe Road, Huangpu District",
-          metroStation: "Xinzha Road",
-          metroExit: "6"
-        }
+        "id": "d2-stop-09",
+        "type": "other",
+        "time": "20:00",
+        "title": "กลับ Vienna Hotel",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 20:00–21:00",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E7%BB%B4%E4%B9%9F%E7%BA%B3%E9%85%92%E5%BA%97+%E5%A4%A9%E6%B4%A5%E5%AE%9C%E5%85%B4%E5%9F%A0%E5%8C%97%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "维也纳酒店 天津宜兴埠北地铁站"
       }
     ]
   },
   {
-    id: "day-4",
-    dayNumber: 4,
-    date: "2026-11-08",
-    locationId: "shanghai",
-    weather: {
-      forecast: "Partly cloudy",
-      temperature: "10–17°C",
-      rain: "20%",
-      humidity: "68%",
-      wind: "13 km/h",
-      feelsLike: "20°C",
-      uvIndex: 4
+    "id": "day-3",
+    "dayNumber": 3,
+    "date": "2026-12-07",
+    "locationId": "tianjin",
+    "briefing": {
+      "title": "เที่ยวเทียนจินเต็มช่วงกลางวัน กลับปักกิ่งเย็น",
+      "intro": "เช็กเอาต์ Vienna เที่ยวตัวเมือง ต่อรถ C2022",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Ruyi FREEY Hotel"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "Binhai Library ตัดออกจากแผนหลักเพราะไกลมาก"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "ควรไปถึง Tianjin Station ก่อน 17:20"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "ถ้าต้องการดู Tianjin Eye ตอนเช้าแทน ให้ลดเวลาย่าน Five Great Avenues"
+        }
+      ]
     },
-    items: [
+    "items": [
       {
-        id: "d4-hotel-checkout",
-        type: "other",
-        time: "08:00",
-        title: "Hotel Check-out & Leave Luggage",
-        titleZh: "退房 · 寄存行李",
-        icon: "hotel",
-        details: {
-          description:
-            "เช็คเอาท์ตามเวลาโรงแรม (12:00) แต่ออกเช้ากว่าแล้วฝากกระเป๋าไว้ที่ล็อบบี้ จะได้เที่ยวต่ออีกครึ่งวัน แล้ววนกลับมารับตอนเที่ยงก่อนไปสนามบิน",
-          location: "Lechao Hotel, 333 Huanghe Road, Huangpu District"
+        "id": "d3-stop-01",
+        "type": "other",
+        "time": "07:30",
+        "title": "เช็กเอาต์ / เดินทางไป Tianjin Station / ฝากกระเป๋า",
+        "icon": "hotel",
+        "details": {
+          "description": "เวลาตามแผน 07:30–09:00 · ตรวจบริการฝากกระเป๋าหน้างาน และเวลารับคืนก่อนรถไฟ",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "天津站"
+      },
+      {
+        "id": "d3-stop-02",
+        "type": "activity",
+        "time": "09:30",
+        "title": "Five Great Avenues",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 09:30–11:30 · ชมอาคารเก่า ถ่ายภาพ",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E4%BA%94%E5%A4%A7%E9%81%93&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "五大道"
+      },
+      {
+        "id": "d3-stop-03",
+        "type": "activity",
+        "time": "11:30",
+        "title": "Minyuan Square",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 11:30–12:00",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B0%91%E5%9B%AD%E5%B9%BF%E5%9C%BA&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "民园广场"
+      },
+      {
+        "id": "d3-stop-04",
+        "type": "activity",
+        "time": "12:00",
+        "title": "อาหารกลางวัน",
+        "icon": "food",
+        "details": {
+          "description": "เวลาตามแผน 12:00–13:00 · บริเวณย่าน Heping / Binjiang Road",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%BB%A8%E6%B1%9F%E9%81%93&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "滨江道"
+      },
+      {
+        "id": "d3-stop-05",
+        "type": "activity",
+        "time": "13:15",
+        "title": "Ancient Culture Street",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 13:15–14:45 · ช้อปปิ้งและของกินท้องถิ่น",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E5%8F%A4%E6%96%87%E5%8C%96%E8%A1%97&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "天津古文化街"
+      },
+      {
+        "id": "d3-stop-06",
+        "type": "other",
+        "time": "14:45",
+        "title": "รับกระเป๋า / ไปสถานี / ผ่านจุดตรวจ",
+        "icon": "hotel",
+        "details": {
+          "description": "เวลาตามแผน 14:45–17:15 · เผื่อเวลามากไว้ก่อนรถ 17:54",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "天津站"
+      },
+      {
+        "id": "d3-stop-07",
+        "type": "other",
+        "time": "17:54",
+        "title": "รถไฟ C2022: Tianjin → Beijing South",
+        "icon": "train",
+        "details": {
+          "description": "ยืนยันตั๋วแล้ว · 17:54–18:24 (30 นาที) · ให้ถึงสถานีราว 17:10–17:20 เป็นเป้าหมายเพื่อผ่านจุดตรวจ/หาชานชาลา",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E5%8D%97%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "北京南站"
+      },
+      {
+        "id": "d3-stop-08",
+        "type": "other",
+        "time": "18:30",
+        "title": "เดินทางไป Ruyi FREEY / เช็กอิน",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 18:30–20:00 · Beijing South Metro Line 14 → Shilihe → Line 10 → Shuangjing หรือ Didi",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A6%82%E5%AE%9C%E9%85%92%E5%BA%97+%E5%9B%BD%E8%B4%B8%E6%A1%A5%E5%8F%8C%E4%BA%95%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "如宜酒店 国贸桥双井地铁站"
+      }
+    ]
+  },
+  {
+    "id": "day-4",
+    "dayNumber": 4,
+    "date": "2026-12-08",
+    "locationId": "universal-beijing",
+    "briefing": {
+      "title": "Universal Studios Beijing Guide",
+      "intro": "จาก Ruyi FREEY ที่ Shuangjing ไป Universal สาย 7 ตรง กลับรับกระเป๋าแล้วย้าย Hi Inn",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Hi Inn Yong’anli"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "วันนี้เหนื่อยมาก เตรียมรองเท้าเดินสบาย"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "อย่าลืมรับกระเป๋าที่ Ruyi หลัง Universal"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "พยากรณ์ล่วงหน้าไม่ใช่ข้อมูลคิว/เวลาเปิดเครื่องเล่นจริง"
+        },
+        {
+          "label": "บัตรและเวลา",
+          "text": "ยืนยันบัตรวันที่ 8 ธ.ค. ช่วง 09:00–18:30 เป็นเวลาตามแผน ตรวจเวลาเปิดสวน เครื่องเล่น รอบโชว์ และสิทธิ์ Express ในแอปทางการ"
+        },
+        {
+          "label": "เช็กคิวก่อนเลือกทาง",
+          "text": "ถ้าชอบเครื่องเล่นแรง ลองเช็ก Forbidden Journey, Decepticoaster และ Jurassic World Adventure ก่อน แล้วจัด WaterWorld และพาเหรดตามรอบ"
+        },
+        {
+          "label": "ขากลับ",
+          "text": "เผื่อเวลากลับสาย 7 ไป Shuangjing เพื่อรับกระเป๋าที่ Ruyi ก่อนย้ายไป Hi Inn Yong’anli"
+        }
+      ],
+      "dialogs": [
+        {
+          "id": "d4-glossary",
+          "label": "ประเภทเครื่องเล่น",
+          "title": "ประเภทเครื่องเล่น",
+          "glossary": [
+            {
+              "term": "Dark ride",
+              "meaning": "นั่งรถผ่านฉากเล่าเรื่องในอาคาร"
+            },
+            {
+              "term": "3D dark ride",
+              "meaning": "นั่งรถผ่านฉากจริงสลับจอภาพสามมิติ"
+            },
+            {
+              "term": "Boat dark ride",
+              "meaning": "นั่งเรือผ่านฉากเล่าเรื่องในอาคาร"
+            },
+            {
+              "term": "Roller coaster",
+              "meaning": "รถไฟเหาะวิ่งบนราง ระดับความแรงขึ้นกับเครื่องเล่น"
+            },
+            {
+              "term": "Suspended coaster",
+              "meaning": "รถไฟเหาะแบบที่นั่งห้อยใต้ราง"
+            },
+            {
+              "term": "Spinning ride",
+              "meaning": "เครื่องเล่นที่หมุนรอบแกนหรือหมุนตัวที่นั่ง"
+            },
+            {
+              "term": "Carousel",
+              "meaning": "เครื่องเล่นหมุนรอบช้า ๆ แบบม้าหมุน"
+            },
+            {
+              "term": "Motion simulator",
+              "meaning": "ที่นั่งขยับตามการเคลื่อนไหวในภาพจำลอง"
+            },
+            {
+              "term": "Interactive show",
+              "meaning": "การแสดงที่อาจให้ผู้ชมร่วมฉาก"
+            },
+            {
+              "term": "Meet & greet",
+              "meaning": "พบตัวละครตามรอบ อาจมีจุดถ่ายภาพ"
+            },
+            {
+              "term": "Stage show",
+              "meaning": "การแสดงบนเวที"
+            },
+            {
+              "term": "Stunt show",
+              "meaning": "การแสดงผาดโผนและเอฟเฟกต์สด"
+            },
+            {
+              "term": "Special-effects show",
+              "meaning": "การสาธิตฉากและเทคนิคพิเศษ"
+            },
+            {
+              "term": "Parade",
+              "meaning": "ขบวนแห่ตามเส้นทางในสวน"
+            },
+            {
+              "term": "Projection show",
+              "meaning": "การแสดงฉายภาพและแสงบนตัวอาคาร"
+            }
+          ]
+        },
+        {
+          "id": "d4-park-prep",
+          "label": "ก่อนเข้าสวน",
+          "title": "ก่อนเข้าสวน",
+          "groups": [
+            {
+              "label": "ตั๋วและข้อกำหนด",
+              "items": [
+                "เตรียมเอกสารที่ใช้กับตั๋ว ตรวจข้อกำหนดการนำอาหาร กระเป๋า และสิ่งของเข้าสวนจากช่องทางทางการ",
+                "ดูข้อจำกัดส่วนสูง สุขภาพ และการฝากของที่หน้าเครื่องเล่น เลือกที่นั่งแห้งเมื่อชม WaterWorld ถ้าต้องการเลี่ยงน้ำ"
+              ]
+            },
+            {
+              "label": "รับมืออากาศหนาว",
+              "items": [
+                "เตรียมเสื้อหลายชั้นและรองเท้าเดินสบาย สลับพักในโซนกังฟูแพนด้าหรือโรงละครในร่ม"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hideTimes": true,
+    "items": [
+      {
+        "id": "d4-stop-01",
+        "type": "other",
+        "title": "เช็กเอาต์ Ruyi FREEY และฝากกระเป๋า",
+        "icon": "hotel",
+        "details": {
+          "description": "เวลาตามแผน 07:00–08:00 · ยืนยันช่วงเวลารับคืนกับโรงแรม",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A6%82%E5%AE%9C%E9%85%92%E5%BA%97+%E5%9B%BD%E8%B4%B8%E6%A1%A5%E5%8F%8C%E4%BA%95%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "如宜酒店 国贸桥双井地铁站"
+      },
+      {
+        "id": "d4-stop-02",
+        "type": "other",
+        "title": "Metro Shuangjing → Universal Resort",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 08:00–09:00 · Beijing Subway Line 7 ตรง; เวลาออกขึ้นกับเวลาเปิดสวนจริง",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E7%8E%AF%E7%90%83%E5%BA%A6%E5%81%87%E5%8C%BA%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "环球度假区站"
+      },
+      {
+        "id": "d4-stop-03",
+        "type": "activity",
+        "title": "Universal Beijing Resort",
+        "icon": "ticket",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 09:00–18:30 · บัตรจองแล้ว วันที่ 8 ธ.ค.; เวลาเข้า-ออกจริงปรับตามสวนเปิดและคิว",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E7%8E%AF%E7%90%83%E5%BA%A6%E5%81%87%E5%8C%BA&callnative=0",
+          "referenceLabel": "Amap",
+          "ticketUrl": "https://www.universalbeijingresort.com/en"
+        },
+        "titleZh": "北京环球度假区"
+      },
+      {
+        "id": "d4-wizarding-world",
+        "type": "park",
+        "title": "The Wizarding World of Harry Potter",
+        "titleZh": "哈利·波特的魔法世界",
+        "icon": "ticket",
+        "park": {
+          "story": "เดินเข้าหมู่บ้าน Hogsmeade ผ่านร้านไม้กายสิทธิ์ไปยังปราสาท Hogwarts",
+          "characters": [
+            "harry-potter",
+            "hermione",
+            "ron"
+          ],
+          "tip": "ถ้าเครื่องเล่นนี้เป็นเป้าหมายหลัก ให้เช็กคิว Forbidden Journey ทันทีที่เข้าและสอบถามจุดเก็บสัมภาระก่อนต่อคิว",
+          "rides": [
+            {
+              "id": "d4-forbidden-journey",
+              "name": "Harry Potter and the Forbidden Journey",
+              "nameZh": "哈利·波特与禁忌之旅",
+              "kind": "Dark ride",
+              "description": "ตามแฮร์รี่ออกบินรอบฮอกวอตส์",
+              "howItWorks": "แขนกลพาที่นั่งเอียงและเคลื่อนผ่านฉากจริงสลับภาพฉาย",
+              "intensity": "สูง",
+              "warning": "ภาพเคลื่อนไหวและการเอียงตัวอาจทำให้เวียนหัว"
+            },
+            {
+              "id": "d4-hippogriff",
+              "name": "Flight of the Hippogriff",
+              "nameZh": "鹰马飞行",
+              "kind": "Roller coaster",
+              "description": "รถไฟเหาะครอบครัวผ่านกระท่อมแฮกริด",
+              "howItWorks": "รถวิ่งบนรางกลางแจ้ง มีโค้งเร็วและช่วงลงเนินสั้น",
+              "intensity": "เบา–ปานกลาง"
+            },
+            {
+              "id": "d4-ollivanders",
+              "name": "Ollivanders",
+              "nameZh": "奥利凡德",
+              "kind": "Interactive show",
+              "description": "ชมการสาธิตช่วงที่ไม้กายสิทธิ์เลือกพ่อมด",
+              "howItWorks": "เข้าชมเป็นกลุ่มเล็กและมีผู้ชมที่อาจได้รับเลือกให้ร่วมฉาก",
+              "intensity": "เบา",
+              "when": "เช็กรอบในแอป"
+            },
+            {
+              "id": "d4-frog-choir",
+              "name": "Frog Choir",
+              "nameZh": "青蛙合唱团",
+              "kind": "Stage show",
+              "when": "เช็กรอบในแอป",
+              "description": "คณะนักเรียนฮอกวอตส์ร้องเพลงประสานเสียงกับกบยักษ์",
+              "howItWorks": "ชมการร้องสดที่เวทีในโซน Hogsmeade",
+              "intensity": "เบา"
+            },
+            {
+              "id": "d4-triwizard-rally",
+              "name": "Triwizard Spirit Rally",
+              "nameZh": "三强争霸赛动员会",
+              "kind": "Stage show",
+              "when": "เช็กรอบในแอป",
+              "description": "การแสดงจากโรงเรียนเวทมนตร์ Beauxbatons และ Durmstrang",
+              "howItWorks": "นักแสดงออกมาแสดงท่าประจำโรงเรียนที่เวทีกลางแจ้ง",
+              "intensity": "เบา"
+            }
+          ]
         }
       },
       {
-        id: "d4-breakfast",
-        type: "restaurant",
-        time: "08:30",
-        title: "Breakfast & Coffee",
-        titleZh: "早餐 · 咖啡",
-        icon: "food",
-        restaurantId: "restaurant-008",
-        nearbyRestaurantIds: ["restaurant-008", "restaurant-001", "restaurant-002"]
-      },
-      {
-        id: "d4-museum",
-        thumbnail: "assets/images/activities/d4-museum.jpg",
-        type: "activity",
-        time: "09:00",
-        title: "Shanghai Natural History Museum",
-        titleZh: "上海自然博物馆",
-        icon: "landmark",
-        details: {
-          description:
-            "ข้อสำคัญ: พิพิธภัณฑ์นี้ไม่ขายตั๋วหน้างาน ต้องจองออนไลน์ล่วงหน้าผ่าน WeChat official account ของพิพิธภัณฑ์เท่านั้น เปิด 09:00–17:00 อังคาร–อาทิตย์ ปิดวันจันทร์ (8 พ.ย. เป็นวันอาทิตย์ เปิดปกติ) เข้าคนสุดท้าย 16:00 เผื่อเวลาไว้ 09:00–10:45 พอเดินรอบเดียวจบ ถ้าไม่อยากเข้าพิพิธภัณฑ์ สลับเป็นเก็บตกถนนหนานจิงแทนได้ อยู่บนเส้นทางเดียวกัน ไป: (1) สาย 1 Xinzha Road → People\u2019s Square (2) สาย 2 → West Nanjing Road (3) เดินเชื่อมในสถานีไปขึ้นสาย 13 อีกสถานีเดียวถึง Natural History Museum",
-          location: "510 Beijing West Road, Jing\u2019an District (ใน Jing\u2019an Sculpture Park)",
-          metroStation: "Natural History Museum (Line 13)",
-          entranceFee: "¥30 (นักเรียน/ผู้สูงอายุ ¥12 · เด็กสูงไม่ถึง 1.3 ม. ฟรี)"
+        "id": "d4-transformers",
+        "type": "park",
+        "title": "Transformers Metrobase",
+        "titleZh": "变形金刚基地",
+        "icon": "ticket",
+        "park": {
+          "story": "ฐานของ Autobots ในโลก Transformers ที่ผู้เข้าชมเข้ามาในฐานะสมาชิกใหม่",
+          "characters": [
+            "optimus",
+            "bumblebee",
+            "megatron"
+          ],
+          "tip": "Decepticoaster เป็นรถไฟเหาะกลางแจ้ง เช็กสถานะการเดินเครื่องตามสภาพอากาศและข้อจำกัดก่อนเข้าคิว",
+          "rides": [
+            {
+              "id": "d4-decepticoaster",
+              "name": "Decepticoaster",
+              "nameZh": "霸天虎过山车",
+              "kind": "Roller coaster",
+              "description": "รถไฟเหาะความเร็วสูงธีม Decepticons",
+              "howItWorks": "เร่งบนรางกลางแจ้ง มีช่วงกลับหัวและเปลี่ยนทิศแรง",
+              "intensity": "สูงมาก",
+              "warning": "มีช่วงกลับหัว เหมาะกับผู้ที่รับแรงเหวี่ยงได้"
+            },
+            {
+              "id": "d4-battle-for-allspark",
+              "name": "Transformers: Battle for the AllSpark",
+              "nameZh": "变形金刚：火种源争夺战",
+              "kind": "3D dark ride",
+              "description": "ร่วมภารกิจแย่งชิง AllSpark กับ Autobots",
+              "howItWorks": "รถเคลื่อนผ่านฉากจริงและจอสามมิติพร้อมแรงสั่นและเอียง",
+              "intensity": "สูง",
+              "warning": "อาจเวียนหัวจากภาพสามมิติและการเคลื่อนไหว"
+            },
+            {
+              "id": "d4-bumblebee-boogie",
+              "name": "Bumblebee Boogie",
+              "nameZh": "大黄蜂回旋机",
+              "kind": "Spinning ride",
+              "description": "เครื่องเล่นหมุนธีม Bumblebee",
+              "howItWorks": "ที่นั่งหมุนเป็นวงตามจังหวะเครื่องเล่น",
+              "intensity": "เบา–ปานกลาง"
+            },
+            {
+              "id": "d4-transformers-meet",
+              "name": "Transformers: MORE THAN MEETS THE EYE",
+              "nameZh": "变形金刚：传奇现场",
+              "kind": "Meet & greet",
+              "description": "พบ Transformers และถ่ายภาพตามรอบ",
+              "howItWorks": "ตัวละครที่ออกมาพบแขกขึ้นกับรอบและการจัดงาน",
+              "intensity": "เบา",
+              "when": "เช็กรอบในแอป"
+            }
+          ]
         }
       },
       {
-        id: "d4-lunch",
-        type: "restaurant",
-        time: "11:15",
-        title: "Lunch",
-        titleZh: "午餐",
-        icon: "food",
-        restaurantId: "restaurant-011",
-        nearbyRestaurantIds: ["restaurant-011", "restaurant-002"]
-      },
-      {
-        id: "d4-pickup-bags",
-        type: "other",
-        time: "12:00",
-        title: "Pick Up Luggage at Hotel",
-        titleZh: "回酒店取行李",
-        icon: "hotel",
-        details: {
-          description:
-            "วนกลับมารับกระเป๋าที่ฝากไว้ กลับ: (1) สาย 2 West Nanjing Road → People\u2019s Square (2) สาย 1 → Xinzha Road ทางออก 6",
-          location: "Lechao Hotel, 333 Huanghe Road, Huangpu District",
-          metroStation: "Xinzha Road",
-          metroExit: "6"
+        "id": "d4-jurassic-world",
+        "type": "park",
+        "title": "Jurassic World Isla Nublar",
+        "titleZh": "侏罗纪世界努布拉岛",
+        "icon": "ticket",
+        "park": {
+          "story": "ข้ามไปยังเกาะ Isla Nublar ตามฉากใน Jurassic World และพบไดโนเสาร์ในพื้นที่ของอุทยาน",
+          "characters": [
+            "blue",
+            "indominus"
+          ],
+          "tip": "Jurassic World Adventure เป็นเครื่องเล่นในร่ม ส่วน Jurassic Flyers มีช่วงกลางแจ้ง",
+          "rides": [
+            {
+              "id": "d4-jurassic-adventure",
+              "name": "Jurassic World Adventure",
+              "nameZh": "侏罗纪世界大冒险",
+              "kind": "Dark ride",
+              "description": "นั่งรถเข้าอุทยานท่ามกลางไดโนเสาร์",
+              "howItWorks": "รถเคลื่อนผ่านหุ่นแอนิเมทรอนิกส์ขนาดใหญ่ ฉากจริง และภาพประกอบ",
+              "intensity": "ปานกลาง–สูง",
+              "warning": "มีเสียงดัง ฉากมืด และไดโนเสาร์ขนาดใหญ่"
+            },
+            {
+              "id": "d4-jurassic-flyers",
+              "name": "Jurassic Flyers",
+              "nameZh": "飞越侏罗纪",
+              "kind": "Suspended coaster",
+              "description": "ชมเกาะจากเครื่องเล่นแขวนใต้ราง",
+              "howItWorks": "ที่นั่งห้อยใต้รางและเคลื่อนไปรอบพื้นที่เหนือศีรษะ",
+              "intensity": "ปานกลาง"
+            },
+            {
+              "id": "d4-raptor-encounter",
+              "name": "Raptor Encounter",
+              "nameZh": "奇遇迅猛龙",
+              "kind": "Meet & greet",
+              "description": "พบแรปเตอร์ในฉากจำลองของอุทยาน",
+              "howItWorks": "เจ้าหน้าที่ของอุทยานพาชมและอาจเปิดให้ถ่ายภาพตามรอบ",
+              "intensity": "เบา",
+              "when": "เช็กรอบในแอป"
+            }
+          ]
         }
       },
       {
-        id: "d4-to-airport",
-        type: "other",
-        time: "12:30",
-        title: "Transfer to Pudong Airport",
-        titleZh: "前往浦东机场",
-        icon: "metro",
-        details: {
-          description:
-            "ออกจากโรงแรม 12:30 ถึงสนามบินราว 13:30 — (1) สาย 1 Xinzha Road → People\u2019s Square (2) สาย 2 ตรงไปปลายทางสนามบินผู่ตง ราว 1 ชม. ถ้าอยากเร็วกว่า ลงหลงหยางลู่แล้วต่อ Maglev 8 นาทีก็ได้ แต่ต้องซื้อตั๋วแยก",
-          location: "Shanghai Pudong International Airport, Terminal 2",
-          metroStation: "Pudong International Airport (Line 2)"
+        "id": "d4-kung-fu-panda",
+        "type": "park",
+        "title": "Kung Fu Panda Land of Awesomeness",
+        "titleZh": "功夫熊猫盖世之地",
+        "icon": "ticket",
+        "park": {
+          "story": "เมืองกังฟูในร่มจากเรื่องของโป มีโคมไฟ ตลาด และฉากจาก Valley of Peace",
+          "characters": [
+            "po",
+            "tigress",
+            "shifu"
+          ],
+          "tip": "โซนในร่มเหมาะสำหรับพักจากอากาศหนาวระหว่างวัน",
+          "rides": [
+            {
+              "id": "d4-journey-of-dragon-warrior",
+              "name": "Kung Fu Panda Journey of the Dragon Warrior",
+              "nameZh": "功夫熊猫：神龙大侠之旅",
+              "kind": "Boat dark ride",
+              "description": "ออกเดินทางไปกับโปและเหล่านักกังฟู",
+              "howItWorks": "นั่งเรือผ่านฉากเล่าเรื่องในอาคาร มีช่วงมืดและการเคลื่อนตัวของเรือ",
+              "intensity": "เบา–ปานกลาง"
+            },
+            {
+              "id": "d4-carousel-of-kung-fu-heroes",
+              "name": "Carousel of Kung Fu Heroes",
+              "nameZh": "功夫英雄旋转木马",
+              "kind": "Carousel",
+              "description": "ม้าหมุนรูปนักกังฟูในโซน",
+              "howItWorks": "ที่นั่งหมุนช้า ๆ บางตัวขยับขึ้นลง",
+              "intensity": "เบา"
+            },
+            {
+              "id": "d4-lanterns-of-legend",
+              "name": "Lanterns of Legendary Legends",
+              "nameZh": "灯影传奇",
+              "kind": "Spinning ride",
+              "description": "ขึ้นไปชมวิวโซนจากกระเช้ารูปโคมไฟ",
+              "howItWorks": "ที่นั่งยกตัวขึ้นและหมุนมองรอบพื้นที่ในร่ม",
+              "intensity": "เบา"
+            }
+          ]
         }
       },
       {
-        id: "d4-checkin-pvg",
-        type: "other",
-        time: "13:30",
-        title: "Counter Check-in",
-        titleZh: "办理登机",
-        icon: "flight",
-        details: {
-          description:
-            "เช็คอินเคาน์เตอร์ 13:30 ก่อนบิน 16:10 ราว 2 ชม. ครึ่ง เผื่อเวลาคืนภาษีและผ่าน ตม. ขาออกด้วย",
-          location: "Shanghai Pudong International Airport, Terminal 2"
+        "id": "d4-minion-land",
+        "type": "park",
+        "title": "Minion Land",
+        "titleZh": "小黄人乐园",
+        "icon": "ticket",
+        "park": {
+          "story": "ย่านบ้านของ Gru และสวนสนุก Super Silly Fun Land จาก Despicable Me",
+          "characters": [
+            "gru",
+            "minions",
+            "agnes"
+          ],
+          "tip": "เหมาะกับการสลับจากเครื่องเล่นแรงไปเล่นแบบครอบครัวและหาจุดพักในร่ม",
+          "rides": [
+            {
+              "id": "d4-minion-mayhem",
+              "name": "Despicable Me Minion Mayhem",
+              "nameZh": "神偷奶爸小黄人闹翻天",
+              "kind": "Motion simulator",
+              "description": "Gru พาผู้ชมไปฝึกเป็นมินเนียน",
+              "howItWorks": "ที่นั่งจำลองการเคลื่อนไหวไปกับภาพบนจอขนาดใหญ่",
+              "intensity": "ปานกลาง",
+              "warning": "ผู้ที่ไวต่อจอหรือเครื่องจำลองอาจเวียนหัว"
+            },
+            {
+              "id": "d4-loop-dee-doop-dee",
+              "name": "Loop-Dee Doop-Dee",
+              "nameZh": "萌转过山车",
+              "kind": "Roller coaster",
+              "description": "รถไฟเหาะครอบครัวใน Super Silly Fun Land",
+              "howItWorks": "รถวิ่งบนรางขนาดกะทัดรัด มีช่วงโค้งและเนินสั้น",
+              "intensity": "เบา–ปานกลาง"
+            },
+            {
+              "id": "d4-super-swirly",
+              "name": "Super Swirly",
+              "nameZh": "超萌漩漩涡",
+              "kind": "Spinning ride",
+              "description": "นั่งกระเช้าหมุนชมโซนมินเนียน",
+              "howItWorks": "กระเช้าหมุนและยกขึ้นในอากาศ",
+              "intensity": "เบา"
+            },
+            {
+              "id": "d4-sing-tour",
+              "name": "SING on Tour",
+              "nameZh": "欢乐好声音巡演",
+              "kind": "Stage show",
+              "description": "โชว์เพลงจากตัวละครในภาพยนตร์ SING",
+              "howItWorks": "ผู้ชมนั่งดูการแสดงในโรงละคร",
+              "intensity": "เบา",
+              "when": "เช็กรอบในแอป"
+            }
+          ]
         }
       },
       {
-        id: "d4-flight-out",
-        type: "flight",
-        time: "16:10",
-        title: "Flight back to Chiang Mai",
-        titleZh: "飞回清迈",
-        icon: "flight",
-        airline: "Spring Airlines",
-        flightNumber: "9C8511",
-        departureAirport: "PVG",
-        arrivalAirport: "CNX",
-        departureTime: "16:10",
-        departureDateNote: "Sun 8 Nov 2026",
-        departureTerminal: "Terminal 2",
-        arrivalTime: "20:10",
-        arrivalDateNote: "Sun 8 Nov 2026"
+        "id": "d4-waterworld",
+        "type": "park",
+        "title": "WaterWorld",
+        "titleZh": "未来水世界",
+        "icon": "ticket",
+        "park": {
+          "story": "โลกหลังแผ่นดินจมทะเล และการต่อสู้บนฐานลอยน้ำจากภาพยนตร์ Waterworld",
+          "characters": [],
+          "tip": "เลือกที่นั่งด้านหลังหรือหลบโซน Splash Zone หากไม่อยากเปียกในอากาศหนาว",
+          "rides": [
+            {
+              "id": "d4-waterworld-stunt",
+              "name": "WaterWorld Stunt Show",
+              "nameZh": "未来水世界特技表演",
+              "kind": "Stunt show",
+              "description": "ฉากต่อสู้และไล่ล่าบนผิวน้ำ",
+              "howItWorks": "การแสดงใช้เจ็ตสกี การกระโดด และเอฟเฟกต์ไฟจริง",
+              "intensity": "เบา (นั่งชม)",
+              "warning": "เสียงดังและมีที่นั่งโซนเปียก",
+              "wet": "อาจเปียกใน Splash Zone",
+              "when": "เช็กรอบในแอป"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d4-hollywood",
+        "type": "park",
+        "title": "Hollywood",
+        "titleZh": "好莱坞",
+        "icon": "ticket",
+        "park": {
+          "story": "ถนนทางเข้าสวนที่ออกแบบตามย่านภาพยนตร์ฮอลลีวูด มีฉากถ่ายรูป ร้านค้า และโรงละคร",
+          "characters": [],
+          "tip": "เผื่อเวลาตอนขาออกสำหรับถ่ายรูปหรือซื้อของ และตรวจรอบการแสดงของโซนจากแอป",
+          "rides": [
+            {
+              "id": "d4-lights-camera-action",
+              "name": "Lights, Camera, Action!",
+              "nameZh": "灯光，摄像，开拍！",
+              "kind": "Special-effects show",
+              "description": "ชมเบื้องหลังการสร้างฉากภัยพิบัติในสตูดิโอ",
+              "howItWorks": "ใช้ลม น้ำ แสง เสียง และเอฟเฟกต์บนฉากจริงต่อหน้าผู้ชม",
+              "intensity": "เบา–ปานกลาง",
+              "warning": "มีเสียงดังและเอฟเฟกต์ฉับพลัน",
+              "when": "เช็กรอบในแอป"
+            },
+            {
+              "id": "d4-untrainable",
+              "name": "Untrainable",
+              "nameZh": "不可驯服",
+              "kind": "Stage show",
+              "description": "การแสดงจาก How to Train Your Dragon กับ Hiccup และ Toothless",
+              "howItWorks": "ชมการเล่าเรื่องบนเวทีด้วยนักแสดง หุ่น และเอฟเฟกต์",
+              "intensity": "เบา",
+              "warning": "เช็กว่ามีรอบในวันที่ไป",
+              "when": "เช็กรอบในแอป"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d4-shows-and-parade",
+        "type": "park",
+        "title": "Shows & Parade",
+        "titleZh": "演出与巡游",
+        "icon": "ticket",
+        "park": {
+          "story": "รายการแสดงที่ควรเช็กรอบพร้อมกันก่อนจัดเส้นทางเดินในสวน",
+          "characters": [],
+          "tip": "WaterWorld อยู่ในโซน WaterWorld, SING on Tour อยู่ใน Minion Land และ Lights, Camera, Action! อยู่ใน Hollywood ดูการ์ดของแต่ละโซนประกอบ",
+          "rides": [
+            {
+              "id": "d4-universal-parade",
+              "name": "Universal on Parade",
+              "nameZh": "环球大巡游",
+              "kind": "Parade",
+              "description": "ขบวนรถและตัวละครจากภาพยนตร์ของ Universal",
+              "howItWorks": "ชมจากข้างเส้นทางขบวนตามจุดที่สวนเปิดให้ยืน",
+              "intensity": "เบา",
+              "when": "เช็กรอบในแอป"
+            },
+            {
+              "id": "d4-hogwarts-night",
+              "name": "Nighttime Lights at Hogwarts Castle",
+              "nameZh": "霍格沃茨城堡夜间灯光庆典",
+              "kind": "Projection show",
+              "description": "แสงและภาพฉายบนปราสาท Hogwarts เมื่อมีการจัดแสดง",
+              "howItWorks": "ชมจากพื้นที่หน้าปราสาทกลางแจ้ง",
+              "intensity": "เบา",
+              "warning": "ตรวจว่ามีการแสดงวันนั้นและทันแผนกลับไปรับกระเป๋าหรือไม่",
+              "when": "เช็กรอบในแอป"
+            }
+          ]
+        }
+      },
+      {
+        "id": "d4-dining",
+        "type": "restaurant",
+        "title": "มื้อกลางวันในสวน (เลือกตามคิว)",
+        "icon": "food",
+        "restaurantId": "restaurant-001",
+        "nearbyRestaurantIds": [
+          "restaurant-002",
+          "restaurant-003",
+          "restaurant-004"
+        ]
+      },
+      {
+        "id": "d4-stop-04",
+        "type": "other",
+        "title": "Metro กลับ Shuangjing รับกระเป๋า",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 18:30–20:00",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8F%8C%E4%BA%95%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "双井地铁站"
+      },
+      {
+        "id": "d4-stop-05",
+        "type": "other",
+        "title": "ย้ายเข้า Hi Inn Yong’anli",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 20:00–21:00 · Didi สะดวกหากมีกระเป๋า หรือ Metro Line 10 → Guomao → Line 1 → Yong’anli",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B5%B7%E5%8F%8B%E9%85%92%E5%BA%97+%E5%8C%97%E4%BA%AC%E5%9B%BD%E8%B4%B8%E6%B0%B8%E5%AE%89%E9%87%8C%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "海友酒店 北京国贸永安里地铁站"
+      }
+    ]
+  },
+  {
+    "id": "day-5",
+    "dayNumber": 5,
+    "date": "2026-12-09",
+    "locationId": "beijing",
+    "briefing": {
+      "title": "Temple of Heaven → Forbidden City → Jingshan",
+      "intro": "เน้นหอฟ้าเช้า เดินกู้กงไม่นาน ขึ้น Wanchun Pavilion ก่อนพระอาทิตย์ตก",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Hi Inn Yong’anli"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "ถ้า Forbidden City มีรอบจองกำหนดแน่นอนให้ยึดตามบัตรจริง"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "Tiananmen Square เป็น optional ไม่ยัดให้เสียเวลาที่ Jingshan"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "แสงเย็นประมาณ 16:50 ต้องเผื่อเวลาผ่านจุดตรวจ"
+        }
+      ],
+      "dialogs": [
+        {
+          "id": "d5-optional",
+          "label": "กิจกรรมทางเลือก",
+          "title": "กิจกรรมทางเลือก",
+          "groups": [
+            {
+              "label": "Sanlitun ช้อปปิ้ง / อาหารเย็น",
+              "items": [
+                "เวลาตามแผน 18:00–20:00",
+                "三里屯太古里"
+              ]
+            },
+            {
+              "label": "Tiananmen Square · 天安门广场",
+              "items": [
+                "เพิ่มได้หากเวลาพอและตรวจเงื่อนไขการเข้าชมแล้ว แผนหลักวันนี้คือหอฟ้า กู้กง และจิ่งซาน"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "d5-stop-01",
+        "type": "other",
+        "time": "07:30",
+        "title": "จาก Hi Inn ไป Temple of Heaven East Gate",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 07:30–08:00",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E5%9D%9B%E5%85%AC%E5%9B%AD%E4%B8%9C%E9%97%A8&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "天坛公园东门"
+      },
+      {
+        "id": "d5-stop-02",
+        "type": "activity",
+        "time": "08:00",
+        "title": "Temple of Heaven",
+        "icon": "landmark",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 08:00–10:30 · ควรมี Combined Ticket หากต้องการเข้าหอ祈年殿; อาคารสำคัญเริ่มเปิดประมาณ 08:00",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E5%9D%9B%E5%85%AC%E5%9B%AD&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Temple of Heaven combined pass winter ¥28 ต่อคน (ราคาอ้างอิง)"
+        },
+        "titleZh": "天坛公园"
+      },
+      {
+        "id": "d5-stop-03",
+        "type": "activity",
+        "time": "10:30",
+        "title": "อาหารกลางวัน + พัก",
+        "icon": "food",
+        "details": {
+          "description": "เวลาตามแผน 10:30–11:45 · จุดกินอาจเลือกใกล้หอฟ้าหรือทางไปกู้กง ไม่จำเป็นต้องแวะ Qianmen",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%89%8D%E9%97%A8%E5%A4%A7%E8%A1%97&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "前门大街"
+      },
+      {
+        "id": "d5-stop-04",
+        "type": "other",
+        "time": "11:45",
+        "title": "เดินทางไปทางเข้า Forbidden City Wumen",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 11:45–12:45 · Didi ไปจุดใกล้ Donghuamen แล้วเดินเข้าประตู 午门; ไม่มีรถส่งตรงประตู",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E5%8D%88%E9%97%A8&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "故宫博物院午门"
+      },
+      {
+        "id": "d5-stop-05",
+        "type": "activity",
+        "time": "12:45",
+        "title": "Forbidden City / Palace Museum",
+        "icon": "landmark",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 12:45–14:30 · เข้าเฉพาะประตูใต้ 午门; ออกประตูเหนือ 神武门; ผู้ใช้ตั้งใจเดินชมเส้นหลัก ~1.5–2 ชั่วโมง",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Forbidden City low season ¥40 ต่อคน (ราคาอ้างอิง)"
+        },
+        "titleZh": "故宫博物院"
+      },
+      {
+        "id": "d5-stop-06",
+        "type": "other",
+        "time": "14:30",
+        "title": "ออก Shenwu Gate ขึ้น Jingshan Park",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 14:30–15:20 · เดินขึ้นเนินหินประมาณ 10–20 นาที ระวังลื่น",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%99%AF%E5%B1%B1%E5%85%AC%E5%9B%AD%E5%8D%97%E9%97%A8&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "景山公园南门"
+      },
+      {
+        "id": "d5-stop-07",
+        "type": "activity",
+        "time": "15:20",
+        "title": "Wanchun Pavilion / วิวกู้กง",
+        "icon": "landmark",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 15:20–16:40 · จุดชมวิวหลังคากู้กง; ใกล้พระอาทิตย์ตก ~16:50",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%99%AF%E5%B1%B1%E5%85%AC%E5%9B%AD%E4%B8%87%E6%98%A5%E4%BA%AD&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Jingshan Park ¥2 ต่อคน (ราคาอ้างอิง)"
+        },
+        "titleZh": "景山公园万春亭"
+      }
+    ]
+  },
+  {
+    "id": "day-6",
+    "dayNumber": 6,
+    "date": "2026-12-10",
+    "locationId": "mutianyu",
+    "briefing": {
+      "title": "Mutianyu Great Wall + Toboggan",
+      "intro": "ออกเช้ามืดไปกำแพงเมืองจีน เน้นถึงช่วงเปิดและขึ้น Chairlift เพื่อลง Toboggan",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Hi Inn Yong’anli"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "เน้นความปลอดภัยของ Toboggan เป็นอันดับแรก"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "ถ้ารถ 916+H23 ต่อไม่ทัน ควรใช้ Didi เฉพาะช่วง Huairou"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "เวลา 05:50, รอบ H23 และเปิดสไลเดอร์ต้องตรวจอีกครั้งก่อนใช้จริง"
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "d6-stop-01",
+        "type": "other",
+        "time": "04:40",
+        "title": "ออกจาก Hi Inn ไป Dongzhimen",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 04:40–05:10 · Didi ไปจุดขึ้นรถ 916快 หรือ Didi ตรงไป Mutianyu หากต้องการมั่นใจเรื่องเวลา",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E4%B8%9C%E7%9B%B4%E9%97%A8%E4%BA%A4%E9%80%9A%E6%9E%A2%E7%BA%BD&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "东直门交通枢纽"
+      },
+      {
+        "id": "d6-stop-02",
+        "type": "other",
+        "time": "05:50",
+        "title": "รถเมล์ 916 Express ไป Huairou Beidajie",
+        "icon": "train",
+        "details": {
+          "description": "เวลาตามแผน 05:50–07:30 · 05:50 เป็นเที่ยวแรกจากข้อมูลที่เคยตรวจ ไม่ใช่ตารางยืนยันวันนั้น",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%80%80%E6%9F%94%E5%8C%97%E5%A4%A7%E8%A1%97&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "怀柔北大街"
+      },
+      {
+        "id": "d6-stop-03",
+        "type": "other",
+        "time": "07:30",
+        "title": "ต่อไป Mutianyu Visitor Center",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 07:30–08:30 · เวลาไปถึงขึ้นกับการจราจรและรถต่อ · Didi จาก Huairou แนะนำเพื่อไม่รอ H23; H23/H24/H35/H36 เป็นทางเลือกตามรอบจริง",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E%E6%B8%B8%E5%AE%A2%E4%B8%AD%E5%BF%83&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "慕田峪长城游客中心"
+      },
+      {
+        "id": "d6-stop-04",
+        "type": "activity",
+        "time": "08:30",
+        "title": "เข้าพื้นที่ / Shuttle / Chairlift",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 08:30–09:15 · อุทยานกับ Chairlift/Toboggan อาจเปิดไม่พร้อมกัน ตรวจประกาศในวันเดินทาง",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Mutianyu entry ¥40 · Mutianyu in-park shuttle return ¥15 ต่อคน (ราคาอ้างอิง)"
+        },
+        "titleZh": "慕田峪长城"
+      },
+      {
+        "id": "d6-stop-05",
+        "type": "activity",
+        "time": "09:15",
+        "title": "เดินกำแพงบริเวณ Tower 6–10",
+        "icon": "landmark",
+        "details": {
+          "description": "เวลาตามแผน 09:15–10:30 · เดินตามกำลังและเวลา สามารถลดเหลือ Tower 6–8",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E6%E5%8F%B7%E6%95%8C%E6%A5%BC&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "慕田峪长城6号敌楼"
+      },
+      {
+        "id": "d6-stop-06",
+        "type": "activity",
+        "time": "10:30",
+        "title": "Toboggan ลงเขา",
+        "icon": "ticket",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 10:30–11:30 · อาจปิดกรณีหิมะ น้ำแข็ง ฝน ลมแรง แม้มีตั๋วแล้ว",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E6%BB%91%E9%81%93&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Mutianyu Chairlift up + Toboggan down ¥140 ต่อคน (ราคาอ้างอิง)"
+        },
+        "titleZh": "慕田峪滑道"
+      },
+      {
+        "id": "d6-stop-07",
+        "type": "other",
+        "time": "12:00",
+        "title": "เดินทางกลับปักกิ่ง",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 12:00–15:30 · Didi จาก Mutianyu ไป Huairou แล้ว 916 Express หรือ Didi กลับตรง",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E4%B8%9C%E7%9B%B4%E9%97%A8%E4%BA%A4%E9%80%9A%E6%9E%A2%E7%BA%BD&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "东直门交通枢纽"
+      },
+      {
+        "id": "d6-stop-08",
+        "type": "activity",
+        "time": "17:00",
+        "title": "พัก / อาหารเย็นใกล้โรงแรม",
+        "icon": "food",
+        "details": {
+          "description": "เวลาตามแผน 17:00–19:00",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B0%B8%E5%AE%89%E9%87%8C&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "永安里"
+      }
+    ]
+  },
+  {
+    "id": "day-7",
+    "dayNumber": 7,
+    "date": "2026-12-11",
+    "locationId": "beijing",
+    "briefing": {
+      "title": "798 Art District → Lama Temple → Galaxy SOHO",
+      "intro": "เที่ยวงานศิลป์ วัด และอาคารดีไซน์ พร้อมช้อปปิ้ง Wangfujing ตอนเย็น",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Hi Inn Yong’anli"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "798 เวลา 08:00 เร็วเกินไปถ้าต้องการเข้าร้าน"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "อาคาร Galaxy SOHO เป็นจุดเสริม ตัดได้ถ้าเหนื่อย"
+        }
+      ],
+      "dialogs": [
+        {
+          "id": "d7-optional",
+          "label": "กิจกรรมทางเลือก",
+          "title": "กิจกรรมทางเลือก",
+          "groups": [
+            {
+              "label": "Galaxy SOHO",
+              "items": [
+                "เวลาตามแผน 16:00–16:45 · ถ่ายภาพภายนอกอาคาร",
+                "银河SOHO"
+              ]
+            },
+            {
+              "label": "Wangfujing",
+              "items": [
+                "เวลาตามแผน 17:00–19:30 · กินเย็น ช้อปปิ้ง",
+                "王府井步行街"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "d7-stop-01",
+        "type": "activity",
+        "time": "09:30",
+        "title": "798 Art District",
+        "icon": "landmark",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 09:30–12:00 · ร้านและแกลเลอรีหลายแห่งเปิดราว 10–11 โมง; พื้นที่เดินทั่วไปเปิดเดินได้",
+          "referenceUrl": "https://uri.amap.com/search?keyword=798%E8%89%BA%E6%9C%AF%E5%8C%BA&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "798艺术区"
+      },
+      {
+        "id": "d7-stop-02",
+        "type": "other",
+        "time": "12:00",
+        "title": "อาหารกลางวัน / ย้ายไป Lama Temple",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 12:00–13:30",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E9%9B%8D%E5%92%8C%E5%AE%AB&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "雍和宫"
+      },
+      {
+        "id": "d7-stop-03",
+        "type": "activity",
+        "time": "13:30",
+        "title": "Lama Temple",
+        "icon": "landmark",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 13:30–15:30 · ฤดูหนาวอาจปิดรับเข้าประมาณ 16:00; เผื่อเวลาไหว้พระ",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E9%9B%8D%E5%92%8C%E5%AE%AB&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Lama Temple ¥25 ต่อคน (ราคาอ้างอิง)"
+        },
+        "titleZh": "雍和宫"
+      }
+    ]
+  },
+  {
+    "id": "day-8",
+    "dayNumber": 8,
+    "date": "2026-12-12",
+    "locationId": "beijing",
+    "briefing": {
+      "title": "Summer Palace → รับกระเป๋า → โรงแรมสนามบิน",
+      "intro": "เที่ยววังฤดูร้อนช่วงเช้า วันเสาร์คนอาจมาก แล้วย้ายไปพักใกล้ PKX",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Beijing CSN Pearl Hotel"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "แนะนำตัด Phoenix Center หากเหนื่อยหรือหิมะตก"
+        },
+        {
+          "label": "โปรดทราบ",
+          "text": "ก่อนกลับ PKX เผื่อรอบรถ Shuttle"
+        }
+      ],
+      "dialogs": [
+        {
+          "id": "d8-optional",
+          "label": "กิจกรรมทางเลือก",
+          "title": "กิจกรรมทางเลือก",
+          "groups": [
+            {
+              "label": "Phoenix International Media Center",
+              "items": [
+                "เวลาตามแผน 13:30–14:30 · เลือกถ่ายภาพภายนอกเท่านั้น; อยู่ไกลจาก Summer Palace และอาจต้องตัด",
+                "凤凰国际传媒中心"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "d8-stop-01",
+        "type": "other",
+        "time": "07:30",
+        "title": "เช็กเอาต์ Hi Inn / ฝากกระเป๋า",
+        "icon": "hotel",
+        "details": {
+          "description": "เวลาตามแผน 07:30–08:30",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B5%B7%E5%8F%8B%E9%85%92%E5%BA%97+%E5%8C%97%E4%BA%AC%E5%9B%BD%E8%B4%B8%E6%B0%B8%E5%AE%89%E9%87%8C%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "海友酒店 北京国贸永安里地铁站"
+      },
+      {
+        "id": "d8-stop-02",
+        "type": "activity",
+        "time": "09:00",
+        "title": "Summer Palace",
+        "icon": "landmark",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 09:00–12:00 · เข้าประตูเหนือ หรือเลือกประตูตามจุดชมเป้าหมาย · Metro Line 1 → Xidan → Line 4 → Beigongmen (ตัวเลือก)",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E9%A2%90%E5%92%8C%E5%9B%AD%E5%8C%97%E5%AE%AB%E9%97%A8&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Summer Palace regular entry winter ¥20 ต่อคน (ราคาอ้างอิง)"
+        },
+        "titleZh": "颐和园北宫门"
+      },
+      {
+        "id": "d8-stop-03",
+        "type": "activity",
+        "time": "12:00",
+        "title": "อาหารกลางวัน / เดินทางกลับโซนเมือง",
+        "icon": "food",
+        "details": {
+          "description": "เวลาตามแผน 12:00–13:30"
+        }
+      },
+      {
+        "id": "d8-stop-05",
+        "type": "other",
+        "time": "14:30",
+        "title": "กลับ Hi Inn / รับกระเป๋า",
+        "icon": "hotel",
+        "details": {
+          "description": "เวลาตามแผน 14:30–16:30",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B5%B7%E5%8F%8B%E9%85%92%E5%BA%97+%E5%8C%97%E4%BA%AC%E5%9B%BD%E8%B4%B8%E6%B0%B8%E5%AE%89%E9%87%8C%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "海友酒店 北京国贸永安里地铁站"
+      },
+      {
+        "id": "d8-stop-06",
+        "type": "other",
+        "time": "17:00",
+        "title": "ไป PKX และเช็กอิน CSN Pearl",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 17:00–19:30 · Metro ไป Caoqiao → Daxing Airport Express → Shuttle โรงแรม หรือ Didi",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E5%8D%97%E8%88%AA%E6%98%8E%E7%8F%A0%E9%85%92%E5%BA%97+%E5%A4%A7%E5%85%B4%E6%9C%BA%E5%9C%BA%E5%BA%97&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "北京南航明珠酒店 大兴机场店"
+      }
+    ]
+  },
+  {
+    "id": "day-9",
+    "dayNumber": 9,
+    "date": "2026-12-13",
+    "locationId": "beijing",
+    "briefing": {
+      "title": "บินกลับประเทศไทย",
+      "intro": "จากโรงแรม CSN Pearl ไป PKX แล้วต่อเครื่อง Guangzhou กลับเชียงใหม่",
+      "points": [
+        {
+          "label": "โปรดทราบ",
+          "text": "ตรวจเวลากระเป๋าโหลดผ่านถึง CNX และขั้นตอนต่อเครื่องกับสายการบิน"
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "d9-stop-01",
+        "type": "other",
+        "time": "05:30",
+        "title": "รถ Shuttle โรงแรมไป PKX",
+        "icon": "metro",
+        "details": {
+          "description": "เวลาตามแผน 05:30–06:15 · ตั้งเป้าไปถึงก่อนเที่ยวบิน 09:00 ประมาณ 3 ชั่วโมง",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%85%B4%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "北京大兴国际机场"
+      },
+      {
+        "id": "d9-cz3000",
+        "type": "flight",
+        "time": "09:00",
+        "title": "China Southern CZ3000 PKX → CAN",
+        "airline": "China Southern Airlines",
+        "flightNumber": "CZ3000",
+        "departureAirport": "PKX",
+        "departureTime": "09:00",
+        "arrivalAirport": "CAN",
+        "arrivalTime": "12:45"
+      },
+      {
+        "id": "d9-stop-03",
+        "type": "other",
+        "time": "12:45",
+        "title": "ต่อเครื่องที่ CAN / ตรวจ Gate",
+        "icon": "hotel",
+        "details": {
+          "description": "เวลาตามแผน 12:45–15:00"
+        }
+      },
+      {
+        "id": "d9-cz3033",
+        "type": "flight",
+        "time": "15:40",
+        "title": "China Southern CZ3033 CAN → CNX",
+        "airline": "China Southern Airlines",
+        "flightNumber": "CZ3033",
+        "departureAirport": "CAN",
+        "departureTime": "15:40",
+        "arrivalAirport": "CNX",
+        "arrivalTime": "17:50"
       }
     ]
   }

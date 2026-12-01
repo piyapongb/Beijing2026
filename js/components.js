@@ -941,13 +941,19 @@
 
     const panel = detailsPanel(panelId);
     const detail = U.el("div", { class: "detail-content" });
-    const addressBlock = fieldBlock("Address", hotel.address);
-    if (addressBlock) detail.appendChild(addressBlock);
+    [
+      fieldBlock("Area", hotel.area),
+      fieldBlock("Address", hotel.address),
+      fieldBlock("Metro Station", hotel.metroStation),
+      fieldBlock("Notes", hotel.notes)
+    ].forEach(function (block) { if (block) detail.appendChild(block); });
     const stayRow = statRow([
       { label: "Check-in", value: hotel.checkIn },
       { label: "Check-out", value: hotel.checkOut }
     ]);
     if (stayRow) detail.appendChild(stayRow);
+    const mapLink = externalLinkButton(hotel.mapUrl, "Amap", "secondary");
+    if (mapLink) detail.appendChild(U.el("div", { class: "detail-actions" }, [mapLink]));
     panel.appendChild(detail);
     body.appendChild(panel);
 

@@ -566,9 +566,7 @@
       nameZhEl.textContent = record.nameZh || "";
       nameZhEl.hidden = !record.nameZh;
 
-      /* Disney characters are copyrighted, so this project ships no artwork
-         for them - the thumbnail falls back to a coloured monogram until the
-         owner drops in their own park photos via tools/add-image.js. */
+      /* Character records without a photo use a coloured monogram. */
       if (record.image) {
         imgEl.src = record.image;
         imgEl.alt = record.name || "";
@@ -590,7 +588,7 @@
     bindDialogDismiss(dialog, closeBtn);
   }
 
-  /* Up to two letters: "Mickey Mouse" -> MM, "CLU" -> C. */
+  /* Use initials from up to two words. */
   function initialsFor(name) {
     return name.split(/[\s-]+/)
       .filter(Boolean)
