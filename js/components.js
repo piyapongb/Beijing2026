@@ -25,22 +25,37 @@
     const row = U.el("div", { class: "copy-row" + (extraClass ? " " + extraClass : "") });
     row.appendChild(U.el("span", { class: "copy-row-text", lang: lang || null }, [text]));
     if (text) {
-      const iconCopy = U.el("span", { class: "copy-btn-icon copy-btn-icon--copy" }, [U.icon("copy")]);
-      const iconCheck = U.el("span", { class: "copy-btn-icon copy-btn-icon--check" }, [U.icon("check")]);
-      row.appendChild(
-        U.el(
-          "button",
-          {
-            type: "button",
-            class: "copy-btn",
-            "data-copy-value": text,
-            "aria-label": "Copy " + a11yLabel
-          },
-          [iconCopy, iconCheck, U.el("span", { class: "copy-feedback", "aria-hidden": "true" }, ["Copied"])]
-        )
-      );
+      row.appendChild(copyButton(text, "Copy " + a11yLabel));
     }
     return row;
+  }
+
+  function copyButton(text, label, visibleLabel) {
+    const iconCopy = U.el("span", { class: "copy-btn-icon copy-btn-icon--copy" }, [U.icon("copy")]);
+    const iconCheck = U.el("span", { class: "copy-btn-icon copy-btn-icon--check" }, [U.icon("check")]);
+    const button = U.el("button", {
+      type: "button",
+      class: visibleLabel ? "copy-btn map-copy-all" : "copy-btn",
+      "data-copy-value": text,
+      "aria-label": label
+    }, [iconCopy, iconCheck, U.el("span", { class: "copy-feedback", "aria-hidden": "true" }, ["Copied"])]);
+    if (visibleLabel) button.appendChild(U.el("span", {}, [label]));
+    return button;
+  }
+
+  function renderMapPlaces(places) {
+    const list = U.el("ul", { class: "map-places" });
+    places.forEach(function (place) {
+      const entry = U.el("li", { class: "info-group" }, [
+        U.el("h4", { class: "field-label" }, [place.name]),
+        copyRow(place.zh, place.name, "", "zh")
+      ]);
+      const link = externalLinkButton(place.url, "Amap", "secondary");
+      if (link) entry.appendChild(link);
+      list.appendChild(entry);
+    });
+    const names = places.map(function (place) { return place.zh; }).join("\n");
+    return U.el("div", {}, [copyButton(names, "คัดลอกชื่อทั้งหมด", true), list]);
   }
 
   function detailsToggle(panelId, label) {
@@ -983,6 +998,7 @@
     [
       fieldBlock("Area", hotel.area),
       fieldBlock("Address", hotel.address),
+      fieldBlock("Phone", (hotel.phones || []).join(" · ")),
       fieldBlock("Metro Station", hotel.metroStation),
       fieldBlock("Notes", hotel.notes)
     ].forEach(function (block) { if (block) detail.appendChild(block); });
@@ -1058,6 +1074,7 @@
     renderHero: renderHero,
     renderMainTabs: renderMainTabs,
     renderPlan: renderPlan,
+    renderMapPlaces: renderMapPlaces,
     renderDayNav: renderDayNav,
     renderWeather: renderWeather,
     renderDaySection: renderDaySection,

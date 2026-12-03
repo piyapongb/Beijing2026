@@ -49,14 +49,15 @@ window.ITINERARY_DATA = [
                 "พกเสื้อหลายชั้น Down Jacket ถุงมือ หมวก รองเท้ากันลื่น",
                 "ตรวจ Power Bank CCC/3C และข้อกำหนดของ China Southern",
                 "ยืนยันรถ SKYBIRD ตอนเช็กอินและจุดรับที่ CAN",
-                "ตรวจรอบเปิด Toboggan, ลม หิมะ น้ำแข็ง วันที่ 10 ธ.ค.",
-                "บันทึกจุดรับ Shuttle CSN Pearl ที่ PKX",
+                "ตรวจรอบเปิด Toboggan, ลม หิมะ น้ำแข็ง วันที่ 9 ธ.ค.",
+                "ตรวจวิธีเดินทางระหว่าง Voyage Garden Hotel กับ PKX",
                 "ตรวจเวลาเปิดจริง Universal และสิทธิตั๋วที่จองไว้",
-                "จัดกระเป๋า daypack ให้สะดวกฝากที่ Ruyi วันที่ 8"
+                "จัดกระเป๋า daypack ให้สะดวกฝากที่ Ruyi วันที่ 8",
+                "ตรวจเงื่อนไขการซื้อบัตร Forbidden City หน้างานสำหรับวันที่ 10 ธ.ค."
               ]
             }
           ],
-          "intro": "ผู้เดินทางยืนยันว่าตั๋วเครื่องบิน รถไฟ โรงแรม และบัตรสถานที่เที่ยวที่ต้องการทั้งหมดเรียบร้อยแล้ว แต่ไม่ได้ส่งรหัสการจองหรือเวลานัดหมายทุกแห่งในบทสนทนา"
+          "intro": "ยืนยันเที่ยวบิน รถไฟ โรงแรม และบัตรที่ระบุว่าจองแล้วในแผน · Forbidden City วางแผนซื้อบัตรหน้างาน"
         },
         {
           "id": "trip-transport",
@@ -96,7 +97,7 @@ window.ITINERARY_DATA = [
             {
               "label": "Ruyi Shuangjing → Universal",
               "items": [
-                "Line 7 direct to Universal Resort; walk to entrance"
+                "Shuangjing สาย 7 ตรงไป Universal Resort ทางออก B/C/D → เดินตามป้าย Universal CityWalk"
               ]
             },
             {
@@ -114,7 +115,7 @@ window.ITINERARY_DATA = [
             {
               "label": "Hi Inn → Mutianyu",
               "items": [
-                "Didi to Dongzhimen; 916快 first route around 05:50 to Huairou Beidajie; Didi to Mutianyu Visitor Center. Alternative all-Didi for earlier arrival"
+                "Yong’anli สาย 1 → Jianguomen สาย 2 → Dongzhimen ทางออก E ตามป้ายฮับ → 916快 ลง 怀柔北大街 → ต่อ Didi ถึง 慕田峪长城游客中心"
               ]
             },
             {
@@ -124,9 +125,9 @@ window.ITINERARY_DATA = [
               ]
             },
             {
-              "label": "Hi Inn → PKX / CSN Pearl",
+              "label": "Hi Inn → Voyage Garden Hotel",
               "items": [
-                "Caoqiao → Daxing Airport Express → free hotel shuttle"
+                "12 ธ.ค. รับกระเป๋าแล้วเดินทางไปโรงแรมใกล้ PKX ช่วง 16:00–19:00"
               ]
             }
           ]
@@ -152,6 +153,73 @@ window.ITINERARY_DATA = [
             }
           ],
           "intro": "ราคาอ้างอิงสำหรับวางแผน ไม่ใช่ยอดที่ชำระแล้ว"
+        },
+        {
+          "id": "trip-amap",
+          "label": "ชื่อจีนสำหรับ Amap",
+          "title": "ชื่อจีนสำหรับ Amap",
+          "places": [
+            {
+              "name": "Mutianyu Visitor Center",
+              "zh": "慕田峪长城游客中心",
+              "url": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E%E6%B8%B8%E5%AE%A2%E4%B8%AD%E5%BF%83&callnative=0"
+            },
+            {
+              "name": "Chairlift / Toboggan",
+              "zh": "慕田峪长城滑道",
+              "url": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E%E6%BB%91%E9%81%93&callnative=0"
+            },
+            {
+              "name": "Temple of Heaven East Gate",
+              "zh": "天坛公园东门",
+              "url": "https://uri.amap.com/search?keyword=%E5%A4%A9%E5%9D%9B%E5%85%AC%E5%9B%AD%E4%B8%9C%E9%97%A8&callnative=0"
+            },
+            {
+              "name": "Forbidden City Wumen",
+              "zh": "故宫博物院午门",
+              "url": "https://uri.amap.com/search?keyword=%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E5%8D%88%E9%97%A8&callnative=0"
+            },
+            {
+              "name": "Jingshan Wanchun Pavilion",
+              "zh": "景山公园万春亭",
+              "url": "https://uri.amap.com/search?keyword=%E6%99%AF%E5%B1%B1%E5%85%AC%E5%9B%AD%E4%B8%87%E6%98%A5%E4%BA%AD&callnative=0"
+            },
+            {
+              "name": "Lama Temple",
+              "zh": "雍和宫",
+              "url": "https://uri.amap.com/search?keyword=%E9%9B%8D%E5%92%8C%E5%AE%AB&callnative=0"
+            },
+            {
+              "name": "Summer Palace North Gate",
+              "zh": "颐和园北宫门",
+              "url": "https://uri.amap.com/search?keyword=%E9%A2%90%E5%92%8C%E5%9B%AD%E5%8C%97%E5%AE%AB%E9%97%A8&callnative=0"
+            },
+            {
+              "name": "798 Art District",
+              "zh": "798艺术区",
+              "url": "https://uri.amap.com/search?keyword=798%E8%89%BA%E6%9C%AF%E5%8C%BA&callnative=0"
+            },
+            {
+              "name": "Galaxy SOHO",
+              "zh": "银河SOHO",
+              "url": "https://uri.amap.com/search?keyword=%E9%93%B6%E6%B2%B3SOHO&callnative=0"
+            },
+            {
+              "name": "Phoenix Center",
+              "zh": "凤凰国际传媒中心",
+              "url": "https://uri.amap.com/search?keyword=%E5%87%A4%E5%87%B0%E5%9B%BD%E9%99%85%E4%BC%A0%E5%AA%92%E4%B8%AD%E5%BF%83&callnative=0"
+            },
+            {
+              "name": "Wangfujing",
+              "zh": "王府井步行街",
+              "url": "https://uri.amap.com/search?keyword=%E7%8E%8B%E5%BA%9C%E4%BA%95%E6%AD%A5%E8%A1%8C%E8%A1%97&callnative=0"
+            },
+            {
+              "name": "Sanlitun",
+              "zh": "三里屯太古里",
+              "url": "https://uri.amap.com/search?keyword=%E4%B8%89%E9%87%8C%E5%B1%AF%E5%A4%AA%E5%8F%A4%E9%87%8C&callnative=0"
+            }
+          ]
         }
       ]
     },
@@ -188,7 +256,7 @@ window.ITINERARY_DATA = [
         "title": "รถรับส่งฟรี SKYBIRD และเช็กอิน",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 23:00–23:50 · แจ้งโรงแรมเมื่อถึง; จุดนัดพบตามอาคารผู้โดยสาร: T2 Gate 46 L3 หรือ T3 Gate 63 L4 ตามข้อความโรงแรม",
+          "description": "ยืนยันที่พักแล้ว · ตั้งแต่ประมาณ 23:00 · แจ้งโรงแรมเมื่อถึง; จุดนัดพบตามอาคารผู้โดยสาร: T2 Gate 46 L3 หรือ T3 Gate 63 L4 ตามข้อความโรงแรม",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%98%89%E8%99%B9%E9%85%92%E5%BA%97+%E5%B9%BF%E5%B7%9E%E7%99%BD%E4%BA%91%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&callnative=0",
           "referenceLabel": "Amap"
         },
@@ -201,8 +269,8 @@ window.ITINERARY_DATA = [
     "overview": {
       "title": "กวางโจว → เทียนจิน",
       "stops": [
-        "บินไปปักกิ่งต้าซิง (PKX) แล้วต่อรถไฟ G8843",
-        "Italian Style Town และสะพาน Jiefang",
+        "บินไป PKX แล้วต่อรถไฟ G8843",
+        "เช็กอิน Vienna Hotel",
         "ริมแม่น้ำ Haihe และ Tianjin Eye"
       ]
     },
@@ -279,67 +347,28 @@ window.ITINERARY_DATA = [
       {
         "id": "d2-stop-05",
         "type": "other",
-        "time": "14:10",
+        "time": "15:00",
         "title": "ไป Vienna Hotel / เช็กอิน",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 14:10–15:30 · Didi หรือ Metro Line 6 → Jinzhonghe Dajie → Line 5 → Yixingbubei",
+          "description": "ยืนยันที่พักแล้ว · คาดว่าเช็กอินประมาณ 15:00 · Didi หรือ Metro Line 6 → Jinzhonghe Dajie → Line 5 → Yixingbubei",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E7%BB%B4%E4%B9%9F%E7%BA%B3%E9%85%92%E5%BA%97+%E5%A4%A9%E6%B4%A5%E5%AE%9C%E5%85%B4%E5%9F%A0%E5%8C%97%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
           "referenceLabel": "Amap"
         },
         "titleZh": "维也纳酒店 天津宜兴埠北地铁站"
       },
       {
-        "id": "d2-stop-06",
+        "id": "d2-haihe-tianjin-eye",
+        "time": "16:00",
+        "title": "Haihe River + Tianjin Eye",
         "type": "activity",
-        "time": "17:00",
-        "title": "Italian Style Town",
         "icon": "landmark",
+        "titleZh": "天津之眼",
         "details": {
-          "description": "เวลาตามแผน 17:00–18:00 · ย่านสถาปัตยกรรมสไตล์ยุโรป · Metro/Didi จากโรงแรม",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E6%84%8F%E5%BC%8F%E9%A3%8E%E6%83%85%E5%8C%BA&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "天津意式风情区"
-      },
-      {
-        "id": "d2-stop-07",
-        "type": "activity",
-        "time": "18:00",
-        "title": "Haihe River + Jiefang Bridge",
-        "icon": "landmark",
-        "details": {
-          "description": "เวลาตามแผน 18:00–19:00 · เดินชมแสงไฟและถ่ายภาพริมแม่น้ำ",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E8%A7%A3%E6%94%BE%E6%A1%A5&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "解放桥"
-      },
-      {
-        "id": "d2-stop-08",
-        "type": "activity",
-        "time": "19:00",
-        "title": "Tianjin Eye / Jingang Bridge (ถ่ายภาพ)",
-        "icon": "landmark",
-        "details": {
-          "description": "เวลาตามแผน 19:00–20:00 · เน้นถ่ายภาพกลางคืน; สถานะขึ้นชิงช้าและไฟประดับต้องตรวจหน้างาน",
+          "description": "เวลาเที่ยวประมาณ 16:00–19:00 · เดินริมแม่น้ำ Haihe แวะสะพาน Jiefang และชม Tianjin Eye",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E4%B9%8B%E7%9C%BC&callnative=0",
           "referenceLabel": "Amap"
-        },
-        "titleZh": "天津之眼"
-      },
-      {
-        "id": "d2-stop-09",
-        "type": "other",
-        "time": "20:00",
-        "title": "กลับ Vienna Hotel",
-        "icon": "metro",
-        "details": {
-          "description": "เวลาตามแผน 20:00–21:00",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E7%BB%B4%E4%B9%9F%E7%BA%B3%E9%85%92%E5%BA%97+%E5%A4%A9%E6%B4%A5%E5%AE%9C%E5%85%B4%E5%9F%A0%E5%8C%97%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "维也纳酒店 天津宜兴埠北地铁站"
+        }
       }
     ]
   },
@@ -386,37 +415,24 @@ window.ITINERARY_DATA = [
         "title": "เช็กเอาต์ / เดินทางไป Tianjin Station / ฝากกระเป๋า",
         "icon": "hotel",
         "details": {
-          "description": "เวลาตามแผน 07:30–09:00 · ตรวจบริการฝากกระเป๋าหน้างาน และเวลารับคืนก่อนรถไฟ",
+          "description": "เวลาตามแผน 07:30–08:00 · ตรวจบริการฝากกระเป๋าหน้างาน และเวลารับคืนก่อนรถไฟ",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E7%AB%99&callnative=0",
           "referenceLabel": "Amap"
         },
         "titleZh": "天津站"
       },
       {
-        "id": "d3-stop-02",
+        "id": "d3-streets",
+        "time": "08:00",
+        "title": "Five Great Avenues + Minyuan Square",
         "type": "activity",
-        "time": "09:30",
-        "title": "Five Great Avenues",
         "icon": "landmark",
+        "titleZh": "五大道",
         "details": {
-          "description": "เวลาตามแผน 09:30–11:30 · ชมอาคารเก่า ถ่ายภาพ",
+          "description": "เวลาเที่ยวตามแผน 08:00–10:30",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E4%BA%94%E5%A4%A7%E9%81%93&callnative=0",
           "referenceLabel": "Amap"
-        },
-        "titleZh": "五大道"
-      },
-      {
-        "id": "d3-stop-03",
-        "type": "activity",
-        "time": "11:30",
-        "title": "Minyuan Square",
-        "icon": "landmark",
-        "details": {
-          "description": "เวลาตามแผน 11:30–12:00",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B0%91%E5%9B%AD%E5%B9%BF%E5%9C%BA&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "民园广场"
+        }
       },
       {
         "id": "d3-stop-04",
@@ -434,11 +450,11 @@ window.ITINERARY_DATA = [
       {
         "id": "d3-stop-05",
         "type": "activity",
-        "time": "13:15",
+        "time": "13:30",
         "title": "Ancient Culture Street",
         "icon": "landmark",
         "details": {
-          "description": "เวลาตามแผน 13:15–14:45 · ช้อปปิ้งและของกินท้องถิ่น",
+          "description": "เวลาตามแผน 13:30–15:30 · ช้อปปิ้งและของกินท้องถิ่น",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E5%8F%A4%E6%96%87%E5%8C%96%E8%A1%97&callnative=0",
           "referenceLabel": "Amap"
         },
@@ -447,11 +463,11 @@ window.ITINERARY_DATA = [
       {
         "id": "d3-stop-06",
         "type": "other",
-        "time": "14:45",
+        "time": "15:30",
         "title": "รับกระเป๋า / ไปสถานี / ผ่านจุดตรวจ",
         "icon": "hotel",
         "details": {
-          "description": "เวลาตามแผน 14:45–17:15 · เผื่อเวลามากไว้ก่อนรถ 17:54",
+          "description": "เวลาตามแผน 15:30–17:20 · เผื่อเวลามากไว้ก่อนรถ 17:54",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E6%B4%A5%E7%AB%99&callnative=0",
           "referenceLabel": "Amap"
         },
@@ -473,11 +489,11 @@ window.ITINERARY_DATA = [
       {
         "id": "d3-stop-08",
         "type": "other",
-        "time": "18:30",
+        "time": "19:30",
         "title": "เดินทางไป Ruyi FREEY / เช็กอิน",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 18:30–20:00 · Beijing South Metro Line 14 → Shilihe → Line 10 → Shuangjing หรือ Didi",
+          "description": "ยืนยันที่พักแล้ว · คาดว่าเช็กอินประมาณ 19:30 · Beijing South Metro Line 14 → Shilihe → Line 10 → Shuangjing หรือ Didi",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A6%82%E5%AE%9C%E9%85%92%E5%BA%97+%E5%9B%BD%E8%B4%B8%E6%A1%A5%E5%8F%8C%E4%BA%95%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
           "referenceLabel": "Amap"
         },
@@ -520,7 +536,7 @@ window.ITINERARY_DATA = [
         },
         {
           "label": "บัตรและเวลา",
-          "text": "ยืนยันบัตรวันที่ 8 ธ.ค. ช่วง 09:00–18:30 เป็นเวลาตามแผน ตรวจเวลาเปิดสวน เครื่องเล่น รอบโชว์ และสิทธิ์ Express ในแอปทางการ"
+          "text": "จองบัตรวันที่ 8 ธ.ค. แล้ว · วางแผนเข้าประมาณ 09:00 และอยู่ถึงช่วงเย็น ตรวจเวลาเปิดสวน เครื่องเล่น รอบโชว์ และสิทธิ์ Express ในแอปทางการ"
         },
         {
           "label": "เช็กคิวก่อนเลือกทาง",
@@ -532,6 +548,32 @@ window.ITINERARY_DATA = [
         }
       ],
       "dialogs": [
+        {
+          "id": "d4-universal-transit",
+          "label": "วิธีไป Universal · สาย 7",
+          "title": "ไป Universal Beijing จาก Ruyi FREEY",
+          "groups": [
+            {
+              "label": "1. ขึ้นสาย 7 ที่ Shuangjing · 双井站",
+              "items": [
+                "เดินจากโรงแรมไปสถานีตาม Amap เลือกทางเข้าที่แอปแนะนำจากตำแหน่งจริง ตามป้าย 7号线 ไปทาง Universal Resort · 环球度假区 ไม่ต้องเปลี่ยนสาย"
+              ]
+            },
+            {
+              "label": "2. ลงสุดสาย Universal Resort · 环球度假区站",
+              "items": [
+                "ใช้ทางออก B, C หรือ D ตามป้าย 北京环球城市大道 / Universal CityWalk แล้วเดินประมาณ 7 นาทีถึงจุดตรวจความปลอดภัย จากนั้นเดินผ่าน CityWalk ตามป้าย Universal Studios Beijing"
+              ]
+            },
+            {
+              "label": "3. ขากลับไปเอากระเป๋า",
+              "items": [
+                "กลับสถานี Universal Resort ขึ้นสาย 7 ฝั่ง Beijing West Railway Station · 北京西站 ลง Shuangjing แล้วเดินกลับ Ruyi ตรวจเวลารถเที่ยวสุดท้ายจากป้ายสถานี"
+              ]
+            }
+          ],
+          "note": "ให้ยึดป้ายสถานีและทางออกที่เปิดในวันเดินทาง"
+        },
         {
           "id": "d4-glossary",
           "label": "ประเภทเครื่องเล่น",
@@ -641,9 +683,11 @@ window.ITINERARY_DATA = [
         "title": "Metro Shuangjing → Universal Resort",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 08:00–09:00 · Beijing Subway Line 7 ตรง; เวลาออกขึ้นกับเวลาเปิดสวนจริง",
+          "description": "เวลาตามแผน 08:00–09:00 · จาก Shuangjing ขึ้นสาย 7 มุ่งหน้า Universal Resort ลงสุดสาย ใช้ทางออก B, C หรือ D ตามป้าย Universal CityWalk แล้วเดินไปจุดตรวจ",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E7%8E%AF%E7%90%83%E5%BA%A6%E5%81%87%E5%8C%BA%E7%AB%99&callnative=0",
-          "referenceLabel": "Amap"
+          "referenceLabel": "Amap",
+          "metroStation": "Universal Resort · 环球度假区",
+          "metroExit": "B / C / D"
         },
         "titleZh": "环球度假区站"
       },
@@ -653,7 +697,7 @@ window.ITINERARY_DATA = [
         "title": "Universal Beijing Resort",
         "icon": "ticket",
         "details": {
-          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 09:00–18:30 · บัตรจองแล้ว วันที่ 8 ธ.ค.; เวลาเข้า-ออกจริงปรับตามสวนเปิดและคิว",
+          "description": "จองบัตรแล้ว วันที่ 8 ธ.ค. · วางแผนเข้าสวนประมาณ 09:00 และอยู่ถึงช่วงเย็นตามเวลาเปิดจริง",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E7%8E%AF%E7%90%83%E5%BA%A6%E5%81%87%E5%8C%BA&callnative=0",
           "referenceLabel": "Amap",
           "ticketUrl": "https://www.universalbeijingresort.com/en"
@@ -1046,7 +1090,7 @@ window.ITINERARY_DATA = [
         "title": "Metro กลับ Shuangjing รับกระเป๋า",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 18:30–20:00",
+          "description": "หลังสวนปิด เดินทางด้วยสาย 7 กลับ Shuangjing แล้วรับกระเป๋าที่ Ruyi",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8F%8C%E4%BA%95%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
           "referenceLabel": "Amap"
         },
@@ -1058,7 +1102,7 @@ window.ITINERARY_DATA = [
         "title": "ย้ายเข้า Hi Inn Yong’anli",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 20:00–21:00 · Didi สะดวกหากมีกระเป๋า หรือ Metro Line 10 → Guomao → Line 1 → Yong’anli",
+          "description": "ยืนยันที่พักแล้ว · เข้าเช็กอินหลังรับกระเป๋า · Didi สะดวกหากมีกระเป๋า หรือ Metro Line 10 → Guomao → Line 1 → Yong’anli",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B5%B7%E5%8F%8B%E9%85%92%E5%BA%97+%E5%8C%97%E4%BA%AC%E5%9B%BD%E8%B4%B8%E6%B0%B8%E5%AE%89%E9%87%8C%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
           "referenceLabel": "Amap"
         },
@@ -1069,15 +1113,167 @@ window.ITINERARY_DATA = [
   {
     "id": "day-5",
     "overview": {
-      "title": "หอฟ้าและพระราชวังต้องห้าม",
+      "title": "กำแพงเมืองจีนที่ Mutianyu",
       "stops": [
-        "Temple of Heaven",
-        "Forbidden City",
-        "Jingshan Park และจุดชมวิว Wanchun Pavilion"
+        "ออกจากตัวเมือง 09:00–09:30 (แผนแนะนำ)",
+        "เที่ยวกำแพง Mutianyu ช่วง 12:30–15:00",
+        "ขึ้น Chairlift และลง Toboggan หากเปิดให้บริการ"
       ]
     },
     "dayNumber": 5,
     "date": "2026-12-09",
+    "locationId": "mutianyu",
+    "briefing": {
+      "title": "Mutianyu Great Wall + Toboggan",
+      "intro": "Recommended Plan · ออกช่วงสายเพื่อเที่ยวกำแพงช่วงบ่าย และย้าย Lama Temple ไปวันที่ 11 ธ.ค.",
+      "points": [
+        {
+          "label": "พักคืนนี้",
+          "text": "Hi Inn Yong’anli"
+        },
+        {
+          "label": "เครื่องเล่น",
+          "text": "เวลาอ้างอิงฤดูหนาว 09:00–16:30 ต้องเช็กเวลาเปิดจริง สภาพอากาศ และรอบสุดท้ายก่อนออกเดินทาง"
+        }
+      ],
+      "dialogs": [
+        {
+          "id": "d5-mutianyu-transit",
+          "label": "วิธีขึ้นรถไป Mutianyu",
+          "title": "ไปกำแพงเมืองจีน Mutianyu จาก Hi Inn",
+          "groups": [
+            {
+              "label": "1. รถไฟใต้ดินไป Dongzhimen · 东直门站",
+              "items": [
+                "จาก Yong’anli · 永安里 ขึ้นสาย 1 ฝั่งตะวันตกไป Jianguomen · 建国门 เปลี่ยนสาย 2 ฝั่งไป Chaoyangmen · 朝阳门 แล้วลง Dongzhimen",
+                "มองหาทางออก E และป้าย 东直门交通枢纽 (Dongzhimen Transport Hub) ตรวจทางเชื่อมจากป้ายในสถานี หรือเรียก Didi จากโรงแรมไปที่ฮับโดยตรง"
+              ]
+            },
+            {
+              "label": "2. ขึ้น 916 Express · 916快",
+              "items": [
+                "ขึ้นรถใน Dongzhimen Transport Hub มุ่งหน้า Huairou · 怀柔 เช็กป้าย 快 ให้ตรงกับรถด่วน แล้วลง Huairou Beidajie · 怀柔北大街"
+              ]
+            },
+            {
+              "label": "3. ต่อ Didi หรือรถท้องถิ่น",
+              "items": [
+                "เพื่อให้ทัน Toboggan แนะนำเรียก Didi จาก 怀柔北大街 ไป 慕田峪长城游客中心 (Mutianyu Visitor Center)",
+                "ถ้าจะต่อรถเมล์ ให้เช็ก H23 ฝั่ง 铁矿峪 ใน Amap หรือถามคนขับว่าจอด 慕田峪环岛 หรือไม่ แล้วเดินตามป้ายไป Visitor Center ตรวจตำแหน่งป้ายขึ้นและรอบรถวันจริง"
+              ]
+            },
+            {
+              "label": "4. ที่ Visitor Center และขากลับ",
+              "items": [
+                "ต่อรถ Shuttle ภายใน แล้วตามป้าย Chairlift/Toboggan · 慕田峪长城滑道 เช็กเวลาเที่ยวสุดท้ายก่อนขึ้น",
+                "ขากลับใช้ Didi ไปที่ป้าย 怀柔北大街 ฝั่งเข้าเมืองเพื่อต่อ 916快 กลับ Dongzhimen หรือเรียก Didi กลับโรงแรมโดยตรง"
+              ]
+            }
+          ],
+          "note": "ตั้งเป้าออกจากโรงแรม 09:00–09:30 ถ้าการรอต่อรถทำให้เสี่ยงถึงหลัง 12:30 ให้พิจารณา Didi ตรงไป Visitor Center"
+        },
+        {
+          "id": "d5-wall-alternative",
+          "label": "Alternative · แผนแวะ Lama Temple",
+          "title": "Alternative · Lama Temple แล้วไป Mutianyu",
+          "intro": "แผนเดิมวันที่ 9 ธ.ค. อาจเหลือเวลาเล่น Toboggan น้อยลง ให้เช็กเวลาเปิดจริงก่อนเลือก",
+          "groups": [
+            {
+              "label": "09:00–10:30",
+              "items": [
+                "Lama Temple · 雍和宫"
+              ]
+            },
+            {
+              "label": "11:00–13:00",
+              "items": [
+                "เดินทางไป Mutianyu"
+              ]
+            },
+            {
+              "label": "13:00–15:30",
+              "items": [
+                "เที่ยวกำแพงและขึ้น Chairlift / ลง Toboggan หากทันรอบ"
+              ]
+            },
+            {
+              "label": "16:00–19:00",
+              "items": [
+                "กลับปักกิ่ง หากเข้าวัดแล้วให้ข้าม Lama Temple วันที่ 11 ธ.ค."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "d5-wall-depart",
+        "time": "09:00",
+        "title": "ออกจากตัวเมืองไป Mutianyu",
+        "type": "other",
+        "icon": "train",
+        "details": {
+          "description": "แนะนำออก 09:00–09:30 · Yong’anli สาย 1 → Jianguomen สาย 2 → Dongzhimen ทางออก E ตามป้าย Transport Hub · ขึ้น 916快 ลง 怀柔北大街 แล้วต่อ Didi ไป Visitor Center",
+          "metroStation": "Dongzhimen · 东直门站",
+          "metroExit": "E · ตามป้าย 东直门交通枢纽",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E4%B8%9C%E7%9B%B4%E9%97%A8%E4%BA%A4%E9%80%9A%E6%9E%A2%E7%BA%BD&city=Beijing&callnative=0",
+          "referenceLabel": "Amap"
+        },
+        "titleZh": "东直门交通枢纽"
+      },
+      {
+        "id": "d5-wall-arrive",
+        "time": "11:30",
+        "title": "Mutianyu Visitor Center",
+        "type": "activity",
+        "icon": "landmark",
+        "titleZh": "慕田峪长城游客中心",
+        "details": {
+          "description": "ตั้งเป้าถึงช่วง 11:30–12:30 · ต่อ Shuttle ภายในไปจุดขึ้นกำแพง",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E%E6%B8%B8%E5%AE%A2%E4%B8%AD%E5%BF%83&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "บัตรเข้า ¥40/คน · Shuttle ไป–กลับ ¥15/คน (ราคาอ้างอิง)"
+        }
+      },
+      {
+        "id": "d5-wall-visit",
+        "time": "12:30",
+        "title": "Mutianyu · Chairlift ขึ้น + Toboggan ลง",
+        "type": "activity",
+        "icon": "ticket",
+        "titleZh": "慕田峪长城滑道",
+        "details": {
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 12:30–15:00 · เช็กการเดินเครื่องและรอบสุดท้ายก่อนขึ้น",
+          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E%E6%BB%91%E9%81%93&callnative=0",
+          "referenceLabel": "Amap",
+          "entranceFee": "Chairlift ขึ้น + Toboggan ลง ประมาณ ¥140/คน"
+        }
+      },
+      {
+        "id": "d5-wall-return",
+        "time": "16:00",
+        "title": "เดินทางกลับปักกิ่ง",
+        "type": "other",
+        "icon": "train",
+        "details": {
+          "description": "เวลาเดินทางประมาณ 16:00–19:00 ปรับตามการจราจร"
+        }
+      }
+    ]
+  },
+  {
+    "id": "day-6",
+    "overview": {
+      "title": "หอฟ้าและพระราชวังต้องห้าม",
+      "stops": [
+        "Temple of Heaven",
+        "Forbidden City (วางแผนซื้อบัตรหน้างาน)",
+        "Jingshan Park และจุดชมวิว Wanchun Pavilion"
+      ]
+    },
+    "dayNumber": 6,
+    "date": "2026-12-10",
     "locationId": "beijing",
     "briefing": {
       "title": "Temple of Heaven → Forbidden City → Jingshan",
@@ -1089,7 +1285,7 @@ window.ITINERARY_DATA = [
         },
         {
           "label": "โปรดทราบ",
-          "text": "ถ้า Forbidden City มีรอบจองกำหนดแน่นอนให้ยึดตามบัตรจริง"
+          "text": "Forbidden City ยังไม่ได้ซื้อบัตร วางแผนซื้อหน้างานวันที่ 10 ธ.ค. ควรตรวจช่องทางจำหน่ายและจำนวนบัตรก่อนเดินทาง"
         },
         {
           "label": "โปรดทราบ",
@@ -1102,14 +1298,14 @@ window.ITINERARY_DATA = [
       ],
       "dialogs": [
         {
-          "id": "d5-optional",
+          "id": "d6-optional",
           "label": "กิจกรรมทางเลือก",
           "title": "กิจกรรมทางเลือก",
           "groups": [
             {
               "label": "Sanlitun ช้อปปิ้ง / อาหารเย็น",
               "items": [
-                "เวลาตามแผน 18:00–20:00",
+                "ทางเลือกตั้งแต่ 18:00 เป็นต้นไป",
                 "三里屯太古里"
               ]
             },
@@ -1125,7 +1321,7 @@ window.ITINERARY_DATA = [
     },
     "items": [
       {
-        "id": "d5-stop-01",
+        "id": "d6-stop-01",
         "type": "other",
         "time": "07:30",
         "title": "จาก Hi Inn ไป Temple of Heaven East Gate",
@@ -1138,13 +1334,13 @@ window.ITINERARY_DATA = [
         "titleZh": "天坛公园东门"
       },
       {
-        "id": "d5-stop-02",
+        "id": "d6-stop-02",
         "type": "activity",
         "time": "08:00",
         "title": "Temple of Heaven",
         "icon": "landmark",
         "details": {
-          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 08:00–10:30 · ควรมี Combined Ticket หากต้องการเข้าหอ祈年殿; อาคารสำคัญเริ่มเปิดประมาณ 08:00",
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 08:00–10:00 · ควรมี Combined Ticket หากต้องการเข้าหอ祈年殿; อาคารสำคัญเริ่มเปิดประมาณ 08:00",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%A4%A9%E5%9D%9B%E5%85%AC%E5%9B%AD&callnative=0",
           "referenceLabel": "Amap",
           "entranceFee": "Temple of Heaven combined pass winter ¥28 ต่อคน (ราคาอ้างอิง)"
@@ -1152,39 +1348,39 @@ window.ITINERARY_DATA = [
         "titleZh": "天坛公园"
       },
       {
-        "id": "d5-stop-03",
+        "id": "d6-stop-03",
         "type": "activity",
-        "time": "10:30",
+        "time": "10:00",
         "title": "อาหารกลางวัน + พัก",
         "icon": "food",
         "details": {
-          "description": "เวลาตามแผน 10:30–11:45 · จุดกินอาจเลือกใกล้หอฟ้าหรือทางไปกู้กง ไม่จำเป็นต้องแวะ Qianmen",
+          "description": "เวลาตามแผน 10:00–11:30 · จุดกินอาจเลือกใกล้หอฟ้าหรือทางไปกู้กง ไม่จำเป็นต้องแวะ Qianmen",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%89%8D%E9%97%A8%E5%A4%A7%E8%A1%97&callnative=0",
           "referenceLabel": "Amap"
         },
         "titleZh": "前门大街"
       },
       {
-        "id": "d5-stop-04",
+        "id": "d6-stop-04",
         "type": "other",
-        "time": "11:45",
+        "time": "11:30",
         "title": "เดินทางไปทางเข้า Forbidden City Wumen",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 11:45–12:45 · Didi ไปจุดใกล้ Donghuamen แล้วเดินเข้าประตู 午门; ไม่มีรถส่งตรงประตู",
+          "description": "เวลาตามแผน 11:30–12:30 · Didi ไปจุดใกล้ Donghuamen แล้วเดินเข้าประตู 午门; ไม่มีรถส่งตรงประตู",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2%E5%8D%88%E9%97%A8&callnative=0",
           "referenceLabel": "Amap"
         },
         "titleZh": "故宫博物院午门"
       },
       {
-        "id": "d5-stop-05",
+        "id": "d6-stop-05",
         "type": "activity",
-        "time": "12:45",
+        "time": "12:30",
         "title": "Forbidden City / Palace Museum",
         "icon": "landmark",
         "details": {
-          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 12:45–14:30 · เข้าเฉพาะประตูใต้ 午门; ออกประตูเหนือ 神武门; ผู้ใช้ตั้งใจเดินชมเส้นหลัก ~1.5–2 ชั่วโมง",
+          "description": "ยังไม่ได้ซื้อบัตร · วางแผนซื้อหน้างานวันที่ 10 ธ.ค. ตามเงื่อนไขและจำนวนบัตรที่เปิดขาย · เวลาเที่ยวตามแผน 12:30–14:30 · เข้าเฉพาะประตูใต้ 午门; ออกประตูเหนือ 神武门; ผู้ใช้ตั้งใจเดินชมเส้นหลัก ~1.5–2 ชั่วโมง",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E6%95%85%E5%AE%AB%E5%8D%9A%E7%89%A9%E9%99%A2&callnative=0",
           "referenceLabel": "Amap",
           "entranceFee": "Forbidden City low season ¥40 ต่อคน (ราคาอ้างอิง)"
@@ -1192,26 +1388,26 @@ window.ITINERARY_DATA = [
         "titleZh": "故宫博物院"
       },
       {
-        "id": "d5-stop-06",
+        "id": "d6-stop-06",
         "type": "other",
         "time": "14:30",
         "title": "ออก Shenwu Gate ขึ้น Jingshan Park",
         "icon": "metro",
         "details": {
-          "description": "เวลาตามแผน 14:30–15:20 · เดินขึ้นเนินหินประมาณ 10–20 นาที ระวังลื่น",
+          "description": "เวลาตามแผน 14:30–15:15 · เดินขึ้นเนินหินประมาณ 10–20 นาที ระวังลื่น",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E6%99%AF%E5%B1%B1%E5%85%AC%E5%9B%AD%E5%8D%97%E9%97%A8&callnative=0",
           "referenceLabel": "Amap"
         },
         "titleZh": "景山公园南门"
       },
       {
-        "id": "d5-stop-07",
+        "id": "d6-stop-07",
         "type": "activity",
-        "time": "15:20",
+        "time": "15:15",
         "title": "Wanchun Pavilion / วิวกู้กง",
         "icon": "landmark",
         "details": {
-          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 15:20–16:40 · จุดชมวิวหลังคากู้กง; ใกล้พระอาทิตย์ตก ~16:50",
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 15:15–16:45 · จุดชมวิวหลังคากู้กง; ใกล้พระอาทิตย์ตก ~16:50",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E6%99%AF%E5%B1%B1%E5%85%AC%E5%9B%AD%E4%B8%87%E6%98%A5%E4%BA%AD&callnative=0",
           "referenceLabel": "Amap",
           "entranceFee": "Jingshan Park ¥2 ต่อคน (ราคาอ้างอิง)"
@@ -1221,156 +1417,12 @@ window.ITINERARY_DATA = [
     ]
   },
   {
-    "id": "day-6",
-    "overview": {
-      "title": "กำแพงเมืองจีนที่ Mutianyu",
-      "stops": [
-        "เดินทางผ่าน Huairou ไป Mutianyu",
-        "ขึ้น Chairlift และเดินช่วงหอ 6–10",
-        "ลง Toboggan หากเปิดให้บริการ"
-      ]
-    },
-    "dayNumber": 6,
-    "date": "2026-12-10",
-    "locationId": "mutianyu",
-    "briefing": {
-      "title": "Mutianyu Great Wall + Toboggan",
-      "intro": "ออกเช้ามืดไปกำแพงเมืองจีน เน้นถึงช่วงเปิดและขึ้น Chairlift เพื่อลง Toboggan",
-      "points": [
-        {
-          "label": "พักคืนนี้",
-          "text": "Hi Inn Yong’anli"
-        },
-        {
-          "label": "โปรดทราบ",
-          "text": "เน้นความปลอดภัยของ Toboggan เป็นอันดับแรก"
-        },
-        {
-          "label": "โปรดทราบ",
-          "text": "ถ้ารถ 916+H23 ต่อไม่ทัน ควรใช้ Didi เฉพาะช่วง Huairou"
-        },
-        {
-          "label": "โปรดทราบ",
-          "text": "เวลา 05:50, รอบ H23 และเปิดสไลเดอร์ต้องตรวจอีกครั้งก่อนใช้จริง"
-        }
-      ]
-    },
-    "items": [
-      {
-        "id": "d6-stop-01",
-        "type": "other",
-        "time": "04:40",
-        "title": "ออกจาก Hi Inn ไป Dongzhimen",
-        "icon": "metro",
-        "details": {
-          "description": "เวลาตามแผน 04:40–05:10 · Didi ไปจุดขึ้นรถ 916快 หรือ Didi ตรงไป Mutianyu หากต้องการมั่นใจเรื่องเวลา",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E4%B8%9C%E7%9B%B4%E9%97%A8%E4%BA%A4%E9%80%9A%E6%9E%A2%E7%BA%BD&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "东直门交通枢纽"
-      },
-      {
-        "id": "d6-stop-02",
-        "type": "other",
-        "time": "05:50",
-        "title": "รถเมล์ 916 Express ไป Huairou Beidajie",
-        "icon": "train",
-        "details": {
-          "description": "เวลาตามแผน 05:50–07:30 · 05:50 เป็นเที่ยวแรกจากข้อมูลที่เคยตรวจ ไม่ใช่ตารางยืนยันวันนั้น",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%80%80%E6%9F%94%E5%8C%97%E5%A4%A7%E8%A1%97&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "怀柔北大街"
-      },
-      {
-        "id": "d6-stop-03",
-        "type": "other",
-        "time": "07:30",
-        "title": "ต่อไป Mutianyu Visitor Center",
-        "icon": "metro",
-        "details": {
-          "description": "เวลาตามแผน 07:30–08:30 · เวลาไปถึงขึ้นกับการจราจรและรถต่อ · Didi จาก Huairou แนะนำเพื่อไม่รอ H23; H23/H24/H35/H36 เป็นทางเลือกตามรอบจริง",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E%E6%B8%B8%E5%AE%A2%E4%B8%AD%E5%BF%83&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "慕田峪长城游客中心"
-      },
-      {
-        "id": "d6-stop-04",
-        "type": "activity",
-        "time": "08:30",
-        "title": "เข้าพื้นที่ / Shuttle / Chairlift",
-        "icon": "landmark",
-        "details": {
-          "description": "เวลาตามแผน 08:30–09:15 · อุทยานกับ Chairlift/Toboggan อาจเปิดไม่พร้อมกัน ตรวจประกาศในวันเดินทาง",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E&callnative=0",
-          "referenceLabel": "Amap",
-          "entranceFee": "Mutianyu entry ¥40 · Mutianyu in-park shuttle return ¥15 ต่อคน (ราคาอ้างอิง)"
-        },
-        "titleZh": "慕田峪长城"
-      },
-      {
-        "id": "d6-stop-05",
-        "type": "activity",
-        "time": "09:15",
-        "title": "เดินกำแพงบริเวณ Tower 6–10",
-        "icon": "landmark",
-        "details": {
-          "description": "เวลาตามแผน 09:15–10:30 · เดินตามกำลังและเวลา สามารถลดเหลือ Tower 6–8",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E9%95%BF%E5%9F%8E6%E5%8F%B7%E6%95%8C%E6%A5%BC&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "慕田峪长城6号敌楼"
-      },
-      {
-        "id": "d6-stop-06",
-        "type": "activity",
-        "time": "10:30",
-        "title": "Toboggan ลงเขา",
-        "icon": "ticket",
-        "details": {
-          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 10:30–11:30 · อาจปิดกรณีหิมะ น้ำแข็ง ฝน ลมแรง แม้มีตั๋วแล้ว",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%85%95%E7%94%B0%E5%B3%AA%E6%BB%91%E9%81%93&callnative=0",
-          "referenceLabel": "Amap",
-          "entranceFee": "Mutianyu Chairlift up + Toboggan down ¥140 ต่อคน (ราคาอ้างอิง)"
-        },
-        "titleZh": "慕田峪滑道"
-      },
-      {
-        "id": "d6-stop-07",
-        "type": "other",
-        "time": "12:00",
-        "title": "เดินทางกลับปักกิ่ง",
-        "icon": "metro",
-        "details": {
-          "description": "เวลาตามแผน 12:00–15:30 · Didi จาก Mutianyu ไป Huairou แล้ว 916 Express หรือ Didi กลับตรง",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E4%B8%9C%E7%9B%B4%E9%97%A8%E4%BA%A4%E9%80%9A%E6%9E%A2%E7%BA%BD&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "东直门交通枢纽"
-      },
-      {
-        "id": "d6-stop-08",
-        "type": "activity",
-        "time": "17:00",
-        "title": "พัก / อาหารเย็นใกล้โรงแรม",
-        "icon": "food",
-        "details": {
-          "description": "เวลาตามแผน 17:00–19:00",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B0%B8%E5%AE%89%E9%87%8C&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "永安里"
-      }
-    ]
-  },
-  {
     "id": "day-7",
     "overview": {
       "title": "ศิลปะและวัดลามะ",
       "stops": [
         "798 Art District",
-        "Lama Temple",
+        "Lama Temple (หากยังไม่ได้ไปวันที่ 9)",
         "Galaxy SOHO หรือ Wangfujing (ทางเลือก)"
       ]
     },
@@ -1378,8 +1430,8 @@ window.ITINERARY_DATA = [
     "date": "2026-12-11",
     "locationId": "beijing",
     "briefing": {
-      "title": "798 Art District → Lama Temple → Galaxy SOHO",
-      "intro": "เที่ยวงานศิลป์ วัด และอาคารดีไซน์ พร้อมช้อปปิ้ง Wangfujing ตอนเย็น",
+      "title": "798 Art District → Lama Temple",
+      "intro": "ชม 798 ช่วงเช้า แล้วไป Lama Temple ช่วงบ่ายหากยังไม่ได้ไปวันที่ 9",
       "points": [
         {
           "label": "พักคืนนี้",
@@ -1403,14 +1455,14 @@ window.ITINERARY_DATA = [
             {
               "label": "Galaxy SOHO",
               "items": [
-                "เวลาตามแผน 16:00–16:45 · ถ่ายภาพภายนอกอาคาร",
+                "เวลาตามแผน 16:00–17:00 · ถ่ายภาพภายนอกอาคาร",
                 "银河SOHO"
               ]
             },
             {
               "label": "Wangfujing",
               "items": [
-                "เวลาตามแผน 17:00–19:30 · กินเย็น ช้อปปิ้ง",
+                "เวลาตามแผน 17:30–19:30 · กินเย็นและช้อปปิ้ง",
                 "王府井步行街"
               ]
             }
@@ -1422,11 +1474,11 @@ window.ITINERARY_DATA = [
       {
         "id": "d7-stop-01",
         "type": "activity",
-        "time": "09:30",
+        "time": "10:00",
         "title": "798 Art District",
         "icon": "landmark",
         "details": {
-          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 09:30–12:00 · ร้านและแกลเลอรีหลายแห่งเปิดราว 10–11 โมง; พื้นที่เดินทั่วไปเปิดเดินได้",
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 10:00–12:00 · ร้านและแกลเลอรีหลายแห่งเปิดราว 10–11 โมง; พื้นที่เดินทั่วไปเปิดเดินได้",
           "referenceUrl": "https://uri.amap.com/search?keyword=798%E8%89%BA%E6%9C%AF%E5%8C%BA&callnative=0",
           "referenceLabel": "Amap"
         },
@@ -1452,7 +1504,7 @@ window.ITINERARY_DATA = [
         "title": "Lama Temple",
         "icon": "landmark",
         "details": {
-          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 13:30–15:30 · ฤดูหนาวอาจปิดรับเข้าประมาณ 16:00; เผื่อเวลาไหว้พระ",
+          "description": "ยืนยันบัตรแล้ว · เวลาเที่ยวตามแผน 13:30–15:30 · ฤดูหนาวอาจปิดรับเข้าประมาณ 16:00; เผื่อเวลาไหว้พระ · ไปวันนี้ตามแผนแนะนำ หากเข้าวัดวันที่ 9 แล้วให้ข้าม",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E9%9B%8D%E5%92%8C%E5%AE%AB&callnative=0",
           "referenceLabel": "Amap",
           "entranceFee": "Lama Temple ¥25 ต่อคน (ราคาอ้างอิง)"
@@ -1468,7 +1520,7 @@ window.ITINERARY_DATA = [
       "stops": [
         "Summer Palace",
         "กลับ Hi Inn รับกระเป๋า",
-        "พัก CSN Pearl ใกล้สนามบิน PKX"
+        "พัก Voyage Garden Hotel ใกล้สนามบิน PKX"
       ]
     },
     "dayNumber": 8,
@@ -1480,7 +1532,7 @@ window.ITINERARY_DATA = [
       "points": [
         {
           "label": "พักคืนนี้",
-          "text": "Beijing CSN Pearl Hotel"
+          "text": "Beijing Voyage Garden Hotel"
         },
         {
           "label": "โปรดทราบ",
@@ -1488,7 +1540,7 @@ window.ITINERARY_DATA = [
         },
         {
           "label": "โปรดทราบ",
-          "text": "ก่อนกลับ PKX เผื่อรอบรถ Shuttle"
+          "text": "เที่ยว Summer Palace ช่วงเช้า เผื่อเวลารับกระเป๋าแล้วเดินทางไป Voyage Garden Hotel ช่วง 16:00–19:00"
         }
       ],
       "dialogs": [
@@ -1500,7 +1552,7 @@ window.ITINERARY_DATA = [
             {
               "label": "Phoenix International Media Center",
               "items": [
-                "เวลาตามแผน 13:30–14:30 · เลือกถ่ายภาพภายนอกเท่านั้น; อยู่ไกลจาก Summer Palace และอาจต้องตัด",
+                "เวลาตามแผน 13:30–15:00 · ถ่ายภาพด้านนอกหากมีเวลา",
                 "凤凰国际传媒中心"
               ]
             }
@@ -1547,30 +1599,16 @@ window.ITINERARY_DATA = [
         }
       },
       {
-        "id": "d8-stop-05",
+        "id": "d8-voyage",
+        "time": "16:00",
+        "title": "รับกระเป๋าที่ Hi Inn → Beijing Voyage Garden Hotel",
         "type": "other",
-        "time": "14:30",
-        "title": "กลับ Hi Inn / รับกระเป๋า",
         "icon": "hotel",
         "details": {
-          "description": "เวลาตามแผน 14:30–16:30",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E6%B5%B7%E5%8F%8B%E9%85%92%E5%BA%97+%E5%8C%97%E4%BA%AC%E5%9B%BD%E8%B4%B8%E6%B0%B8%E5%AE%89%E9%87%8C%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0",
+          "description": "เดินทางตามแผน 16:00–19:00 · ยืนยันที่พักแล้ว · Building A2, Education and Research Base, No. 3 Hangke Street, Daxing District, Beijing, China",
+          "referenceUrl": "https://uri.amap.com/search?keyword=Beijing+Voyage+Garden+Hotel+Beijing+Daxing+International+Airport&callnative=0",
           "referenceLabel": "Amap"
-        },
-        "titleZh": "海友酒店 北京国贸永安里地铁站"
-      },
-      {
-        "id": "d8-stop-06",
-        "type": "other",
-        "time": "17:00",
-        "title": "ไป PKX และเช็กอิน CSN Pearl",
-        "icon": "metro",
-        "details": {
-          "description": "เวลาตามแผน 17:00–19:30 · Metro ไป Caoqiao → Daxing Airport Express → Shuttle โรงแรม หรือ Didi",
-          "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E5%8D%97%E8%88%AA%E6%98%8E%E7%8F%A0%E9%85%92%E5%BA%97+%E5%A4%A7%E5%85%B4%E6%9C%BA%E5%9C%BA%E5%BA%97&callnative=0",
-          "referenceLabel": "Amap"
-        },
-        "titleZh": "北京南航明珠酒店 大兴机场店"
+        }
       }
     ]
   },
@@ -1579,7 +1617,7 @@ window.ITINERARY_DATA = [
     "overview": {
       "title": "ปักกิ่ง → เชียงใหม่",
       "stops": [
-        "รถรับส่งจากโรงแรมไปสนามบิน PKX",
+        "ตั้งเป้าถึงสนามบิน PKX ประมาณ 06:00",
         "บิน CZ3000 ไปกวางโจว",
         "ต่อ CZ3033 กลับเชียงใหม่"
       ]
@@ -1589,7 +1627,7 @@ window.ITINERARY_DATA = [
     "locationId": "beijing",
     "briefing": {
       "title": "บินกลับประเทศไทย",
-      "intro": "จากโรงแรม CSN Pearl ไป PKX แล้วต่อเครื่อง Guangzhou กลับเชียงใหม่",
+      "intro": "จาก Voyage Garden Hotel ไป PKX แล้วต่อเครื่องที่ Guangzhou กลับเชียงใหม่",
       "points": [
         {
           "label": "โปรดทราบ",
@@ -1600,16 +1638,16 @@ window.ITINERARY_DATA = [
     "items": [
       {
         "id": "d9-stop-01",
+        "time": "06:00",
+        "title": "ถึงสนามบิน PKX (เวลาเป้าหมาย)",
         "type": "other",
-        "time": "05:30",
-        "title": "รถ Shuttle โรงแรมไป PKX",
-        "icon": "metro",
+        "icon": "flight",
+        "titleZh": "北京大兴国际机场",
         "details": {
-          "description": "เวลาตามแผน 05:30–06:15 · ตั้งเป้าไปถึงก่อนเที่ยวบิน 09:00 ประมาณ 3 ชั่วโมง",
+          "description": "ตั้งเป้าถึงประมาณ 06:00 ก่อนเที่ยวบิน 09:00 · ตรวจวิธีเดินทางและเวลาออกจาก Voyage Garden Hotel ล่วงหน้า",
           "referenceUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E5%A4%A7%E5%85%B4%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&callnative=0",
           "referenceLabel": "Amap"
-        },
-        "titleZh": "北京大兴国际机场"
+        }
       },
       {
         "id": "d9-cz3000",

@@ -678,6 +678,10 @@
 
     U.clear(bodyEl);
 
+    if (record.places && record.places.length) {
+      bodyEl.appendChild(C.renderMapPlaces(record.places));
+    }
+
     /* Two shapes: `groups` of bullets (the prohibited-items list) and
        `glossary` term/meaning pairs (the ride-type words). */
     if (record.glossary && record.glossary.length) {

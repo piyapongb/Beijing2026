@@ -445,6 +445,21 @@ html { scroll-behavior: smooth; }
 }
 .plan-details:hover { text-decoration: underline; }
 
+.map-copy-all.copy-btn {
+  width: auto;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  gap: var(--space-2);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.map-places {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.map-places .info-group { display: grid; justify-items: start; gap: var(--space-1); }
+
 /* ---------- Day navigation ---------- */
 
 .day-nav {

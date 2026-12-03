@@ -9,7 +9,13 @@ window.HOTELS_DATA = [
     "area": "Guangzhou · Baiyun airport vicinity",
     "metroStation": "",
     "notes": "ยืนยันที่พักแล้ว ติดต่อโรงแรมเมื่อเครื่องลงเพื่อขอรถรับฟรี จุดนัด T2 ชั้น 3 ประตู 46 หรือ T3 ชั้น 4 ประตู 63 ตามอาคารที่ใช้ เช้าวันที่ 6 ให้พร้อมประมาณ 04:45 และย้ำรอบรถเมื่อเช็กอิน",
-    "mapUrl": "https://uri.amap.com/search?keyword=%E5%98%89%E8%99%B9%E9%85%92%E5%BA%97+%E5%B9%BF%E5%B7%9E%E7%99%BD%E4%BA%91%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&callnative=0&city=Guangzhou"
+    "mapUrl": "https://uri.amap.com/search?keyword=%E5%98%89%E8%99%B9%E9%85%92%E5%BA%97+%E5%B9%BF%E5%B7%9E%E7%99%BD%E4%BA%91%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA&callnative=0&city=Guangzhou",
+    "address": "Building 2, No. 10-6 Konggang Avenue, Huadu District, Guangzhou, Guangdong, China",
+    "phones": [
+      "+86-20-89681199"
+    ],
+    "checkIn": "หลัง 11:00",
+    "checkOut": "ก่อน 15:00"
   },
   {
     "id": "hotel-002",
@@ -31,7 +37,13 @@ window.HOTELS_DATA = [
     "area": "Beijing · Shuangjing",
     "metroStation": "双井 (Shuangjing), Line 7 / Line 10",
     "notes": "ยืนยันที่พักแล้ว ฝากกระเป๋าหลังเช็กเอาต์วันที่ 8 และกลับมารับหลังออกจาก Universal",
-    "mapUrl": "https://uri.amap.com/search?keyword=%E5%A6%82%E5%AE%9C%E9%85%92%E5%BA%97+%E5%9B%BD%E8%B4%B8%E6%A1%A5%E5%8F%8C%E4%BA%95%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0&city=Beijing"
+    "mapUrl": "https://uri.amap.com/search?keyword=%E5%A6%82%E5%AE%9C%E9%85%92%E5%BA%97+%E5%9B%BD%E8%B4%B8%E6%A1%A5%E5%8F%8C%E4%BA%95%E5%9C%B0%E9%93%81%E7%AB%99&callnative=0&city=Beijing",
+    "address": "No. A5, South East Third Ring Road, Chaoyang District, Beijing, China",
+    "phones": [
+      "+86-10-61099699"
+    ],
+    "checkIn": "หลัง 14:00",
+    "checkOut": "ก่อน 12:00"
   },
   {
     "id": "hotel-004",
@@ -46,13 +58,18 @@ window.HOTELS_DATA = [
   },
   {
     "id": "hotel-005",
-    "name": "Beijing CSN Pearl Hotel",
-    "nameZh": "北京南航明珠酒店 大兴机场店",
+    "name": "Beijing Voyage Garden Hotel (Beijing Daxing International Airport Store)",
     "stayFrom": "2026-12-12",
     "stayTo": "2026-12-13",
     "area": "Beijing · Daxing Airport",
-    "metroStation": "",
-    "notes": "ยืนยันที่พักแล้ว โรงแรมระบุว่ามีรถรับส่ง PKX ฟรี ควรยืนยันจุดรับและรอบรถกับโรงแรม",
-    "mapUrl": "https://uri.amap.com/search?keyword=%E5%8C%97%E4%BA%AC%E5%8D%97%E8%88%AA%E6%98%8E%E7%8F%A0%E9%85%92%E5%BA%97+%E5%A4%A7%E5%85%B4%E6%9C%BA%E5%9C%BA%E5%BA%97&callnative=0&city=Beijing"
+    "address": "Building A2, Education and Research Base, No. 3 Hangke Street, Daxing District, Beijing, China",
+    "phones": [
+      "+86-10-81699895",
+      "+86-10-81699888 ต่อ 0"
+    ],
+    "checkIn": "หลัง 11:00",
+    "checkOut": "ก่อน 14:00",
+    "notes": "ยืนยันที่พักแล้ว · ติดต่อโรงแรมเพื่อตรวจตัวเลือกการเดินทางไป PKX",
+    "mapUrl": "https://uri.amap.com/search?keyword=Beijing+Voyage+Garden+Hotel+Beijing+Daxing+International+Airport&callnative=0"
   }
 ];
