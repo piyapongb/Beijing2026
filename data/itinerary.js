@@ -1362,6 +1362,7 @@ window.ITINERARY_DATA = [
       },
       {
         "id": "d6-stop-04",
+        "thumbnail": "assets/images/activities/wumen.webp",
         "type": "other",
         "time": "11:30",
         "title": "เดินทางไปทางเข้า Forbidden City Wumen",
@@ -1375,6 +1376,7 @@ window.ITINERARY_DATA = [
       },
       {
         "id": "d6-stop-05",
+        "thumbnail": "assets/images/activities/taihedian.webp",
         "type": "activity",
         "time": "12:30",
         "title": "Forbidden City / Palace Museum",
@@ -1389,6 +1391,7 @@ window.ITINERARY_DATA = [
       },
       {
         "id": "d6-stop-06",
+        "thumbnail": "assets/images/activities/shenwumen.webp",
         "type": "other",
         "time": "14:30",
         "title": "ออก Shenwu Gate ขึ้น Jingshan Park",
