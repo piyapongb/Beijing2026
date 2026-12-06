@@ -485,19 +485,22 @@
          the filter dropdown, but carried an empty data-zone - so picking
          "Other" matched nothing at all. */
       "data-zone": U.normalize(restaurant.zone || "Other"),
-      "data-search": U.normalize([restaurant.name, restaurant.nameZh].filter(Boolean).join(" "))
+      "data-search": U.normalize([restaurant.name, restaurant.nameZh, restaurant.nameTh,
+        restaurant.area, ...(restaurant.aliases || [])].filter(Boolean).join(" "))
     });
 
     card.appendChild(mediaThumb(restaurant.image, restaurant.name, "food", "restaurant-card-media"));
 
     const body = U.el("div", { class: "restaurant-card-body" });
     body.appendChild(copyRow(restaurant.name, restaurant.name, "copy-row--name"));
+    if (restaurant.nameTh) body.appendChild(U.el("p", { class: "plan-summary" }, [restaurant.nameTh]));
     if (restaurant.nameZh) {
       body.appendChild(copyRow(restaurant.nameZh, restaurant.nameZh, "copy-row--zh", "zh"));
     }
-    if (restaurant.cuisine && restaurant.cuisine.length) {
+    const cardTags = (restaurant.cuisine || []).concat(restaurant.tags || []);
+    if (cardTags.length) {
       const tags = U.el("div", { class: "tag-row" });
-      restaurant.cuisine.forEach(function (c) {
+      cardTags.forEach(function (c) {
         tags.appendChild(U.el("span", { class: "tag" }, [c]));
       });
       body.appendChild(tags);
@@ -520,11 +523,21 @@
 
     [
       fieldBlock("Description", restaurant.description),
-      fieldBlock("Address", restaurant.address),
-      fieldBlock("Price", restaurant.price),
-      fieldBlock("Opening hours", restaurant.hours),
-      fieldBlock("Nearby attractions", restaurant.nearbyAttractions),
-      fieldBlock("Review notes", restaurant.reviewNotes)
+      restaurant.copyAddress && restaurant.address
+        ? U.el("div", { class: "field-block" }, [
+          U.el("h4", { class: "field-label" }, ["ที่อยู่ / Address"]),
+          copyRow(restaurant.address, "address for " + restaurant.name, "", "zh")
+        ])
+        : fieldBlock("Address", restaurant.address),
+      fieldBlock("ราคาต่อคน / Price", restaurant.price),
+      fieldBlock("งบ 2 คน (CNY)", restaurant.budgetForTwo),
+      fieldBlock("เวลาเปิด–ปิด / Hours", restaurant.hours),
+      fieldBlock("วันหยุดประจำร้าน", restaurant.closedDays),
+      fieldBlock("สถานีรถไฟฟ้า", restaurant.metroStation),
+      fieldBlock("สถานที่ใกล้เคียง", restaurant.nearbyAttractions),
+      fieldBlock("สรุปรีวิว / Reviews", restaurant.reviewNotes),
+      fieldBlock("ข้อควรรู้ก่อนเดินทาง", restaurant.advice),
+      fieldBlock("สถานะการตรวจสอบ", restaurant.verification)
     ].forEach(function (node) { if (node) wrap.appendChild(node); });
 
     if (restaurant.recommendedDishes && restaurant.recommendedDishes.length) {

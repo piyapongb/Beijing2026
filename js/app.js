@@ -319,8 +319,8 @@
       type: "search",
       id: "restaurant-search",
       class: "search-input",
-      placeholder: "Search restaurants...",
-      "aria-label": "Search restaurants by English or Chinese name"
+      placeholder: "ค้นหาร้าน / Search restaurants...",
+      "aria-label": "ค้นหาชื่อร้านภาษาไทย อังกฤษ หรือจีน"
     });
     searchWrap.appendChild(searchInput);
     toolbar.appendChild(searchWrap);
@@ -357,11 +357,22 @@
     zoneGroups.forEach(function (group) {
       const zoneSection = U.el("div", { class: "zone-group", "data-zone-group": "" });
       zoneSection.appendChild(U.el("h3", { class: "zone-heading" }, [group.zone]));
-      const grid = U.el("div", { class: "restaurant-grid" });
-      group.restaurants.forEach(function (r) {
-        grid.appendChild(C.renderRestaurantCard(r));
+      const areas = new Map();
+      group.restaurants.forEach(function (restaurant) {
+        const area = restaurant.area || "";
+        if (!areas.has(area)) areas.set(area, []);
+        areas.get(area).push(restaurant);
       });
-      zoneSection.appendChild(grid);
+      areas.forEach(function (restaurantsInArea, area) {
+        const grid = U.el("div", { class: "restaurant-grid" });
+        restaurantsInArea.forEach(function (restaurant) {
+          grid.appendChild(C.renderRestaurantCard(restaurant));
+        });
+        const section = area ? U.el("section", { class: "zone-group", "data-zone-group": "" }, [
+          U.el("h4", { class: "zone-heading" }, [area]), grid
+        ]) : grid;
+        zoneSection.appendChild(section);
+      });
       resultsWrap.appendChild(zoneSection);
     });
 
