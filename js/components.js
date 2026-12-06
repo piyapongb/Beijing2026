@@ -521,7 +521,10 @@
     [
       fieldBlock("Description", restaurant.description),
       fieldBlock("Address", restaurant.address),
-      fieldBlock("Price", restaurant.price)
+      fieldBlock("Price", restaurant.price),
+      fieldBlock("Opening hours", restaurant.hours),
+      fieldBlock("Nearby attractions", restaurant.nearbyAttractions),
+      fieldBlock("Review notes", restaurant.reviewNotes)
     ].forEach(function (node) { if (node) wrap.appendChild(node); });
 
     if (restaurant.recommendedDishes && restaurant.recommendedDishes.length) {
