@@ -23,7 +23,9 @@
   function init() {
     const trip = window.TRIP_DATA;
     const days = window.ITINERARY_DATA || [];
-    const restaurants = window.RESTAURANTS_DATA || [];
+    const restaurants = (window.RESTAURANTS_DATA || []).filter(function (restaurant) {
+      return !restaurant.pendingPublication;
+    });
     const hotels = window.HOTELS_DATA || [];
 
     restaurantIndex = buildRestaurantIndex(restaurants);
@@ -328,7 +330,7 @@
     const zoneFilterWrap = U.el("div", { class: "filter-field" });
     zoneFilterWrap.appendChild(U.icon("map-pin", "filter-field-icon"));
     zoneFilterWrap.appendChild(U.el("label", { for: "zone-filter", class: "filter-label" }, ["Zone"]));
-    const zoneSelect = C.renderZoneFilter(C.getUniqueZones(restaurants));
+    const zoneSelect = C.renderZoneFilter(restaurants);
     zoneFilterWrap.appendChild(zoneSelect);
     toolbar.appendChild(zoneFilterWrap);
 
@@ -407,7 +409,7 @@
     document.querySelectorAll("#restaurant-results .restaurant-card").forEach(function (card) {
       const matchesQuery = !q || card.getAttribute("data-search").indexOf(q) !== -1;
       const matchesCuisine = !c || card.getAttribute("data-cuisine").split("|").indexOf(c) !== -1;
-      const matchesZone = !z || card.getAttribute("data-zone") === z;
+      const matchesZone = !z || card.getAttribute("data-zone") === z || card.getAttribute("data-zone-area") === z;
       const visible = matchesQuery && matchesCuisine && matchesZone;
       card.hidden = !visible;
       if (visible) visibleCount++;

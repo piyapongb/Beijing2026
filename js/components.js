@@ -485,8 +485,9 @@
          the filter dropdown, but carried an empty data-zone - so picking
          "Other" matched nothing at all. */
       "data-zone": U.normalize(restaurant.zone || "Other"),
+      "data-zone-area": restaurant.area ? U.normalize((restaurant.zone || "Other") + " / " + restaurant.area) : null,
       "data-search": U.normalize([restaurant.name, restaurant.nameZh, restaurant.nameTh,
-        restaurant.area, ...(restaurant.aliases || [])].filter(Boolean).join(" "))
+        restaurant.area, restaurant.branch, ...(restaurant.aliases || [])].filter(Boolean).join(" "))
     });
 
     card.appendChild(mediaThumb(restaurant.image, restaurant.name, "food", "restaurant-card-media"));
@@ -523,6 +524,8 @@
 
     [
       fieldBlock("Description", restaurant.description),
+      fieldBlock("สาขา", restaurant.branch),
+      fieldBlock("สถานะร้าน", restaurant.status),
       restaurant.copyAddress && restaurant.address
         ? U.el("div", { class: "field-block" }, [
           U.el("h4", { class: "field-label" }, ["ที่อยู่ / Address"]),
@@ -534,10 +537,12 @@
       fieldBlock("เวลาเปิด–ปิด / Hours", restaurant.hours),
       fieldBlock("วันหยุดประจำร้าน", restaurant.closedDays),
       fieldBlock("สถานีรถไฟฟ้า", restaurant.metroStation),
+      fieldBlock("วิธีเดินทาง", restaurant.directions),
       fieldBlock("สถานที่ใกล้เคียง", restaurant.nearbyAttractions),
       fieldBlock("สรุปรีวิว / Reviews", restaurant.reviewNotes),
       fieldBlock("ข้อควรรู้ก่อนเดินทาง", restaurant.advice),
-      fieldBlock("สถานะการตรวจสอบ", restaurant.verification)
+      fieldBlock("สถานะการตรวจสอบ", restaurant.verification),
+      fieldBlock("ที่มาข้อมูล", restaurant.sourceReference)
     ].forEach(function (node) { if (node) wrap.appendChild(node); });
 
     if (restaurant.recommendedDishes && restaurant.recommendedDishes.length) {
@@ -1062,11 +1067,22 @@
     return Object.keys(set).sort();
   }
 
-  function renderZoneFilter(zones) {
+  function renderZoneFilter(restaurants) {
     const select = U.el("select", { id: "zone-filter", class: "select" });
     select.appendChild(U.el("option", { value: "" }, ["All zones"]));
-    zones.forEach(function (z) {
-      select.appendChild(U.el("option", { value: z }, [z]));
+    getUniqueZones(restaurants).forEach(function (zone) {
+      select.appendChild(U.el("option", { value: zone }, [zone]));
+      const areas = new Set(restaurants.filter(function (restaurant) {
+        return (restaurant.zone || "Other") === zone && restaurant.area;
+      }).map(function (restaurant) { return restaurant.area; }));
+      if (areas.size) {
+        const group = U.el("optgroup", { label: zone });
+        Array.from(areas).sort().forEach(function (area) {
+          const neighborhood = area.split(" · ").pop();
+          group.appendChild(U.el("option", { value: zone + " / " + area }, [neighborhood]));
+        });
+        select.appendChild(group);
+      }
     });
     return select;
   }

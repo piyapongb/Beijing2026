@@ -448,5 +448,346 @@ window.RESTAURANTS_DATA = [
         "type": "review"
       }
     ]
+  },
+  {
+    "id": "restaurant-012",
+    "nameZh": null,
+    "branch": null,
+    "zone": "Beijing",
+    "area": "Wangfujing / Jinyu Hutong",
+    "directions": "จากทางออก C เดินต่ออีกเล็กน้อยตามต้นฉบับ ตำแหน่งหน้าร้านยังรอตรวจสอบ",
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 1 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Yeduoduo",
+    "nameTh": "เย่ตัวตัว เป็ดปักกิ่ง",
+    "aliases": [
+      "เย่ตั๋วตั๋ว",
+      "เย่ตั๋วตั๋ว เป็ดปักกิ่ง"
+    ],
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร",
+      "เป็ดปักกิ่ง"
+    ],
+    "metroStation": "Jinyu Hutong (金鱼胡同), Exit C",
+    "description": "เมนูหลักคือเป็ดปักกิ่ง มีคำแนะนำในต้นฉบับว่ารสชาติดีและราคาไม่แรง",
+    "verification": "พบอีกแถวชื่อ Yeduoduo ใน Wangfujing สาขาทั้งสองยังรอตรวจสอบว่าเป็นจุดเดียวกันหรือไม่",
+    "relatedSourceRows": [
+      12
+    ]
+  },
+  {
+    "id": "restaurant-013",
+    "nameZh": null,
+    "branch": "Qianmen Dashilan Branch",
+    "zone": "Beijing",
+    "area": "Qianmen / Dashilan",
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 2 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Ziguang Park Roast Duck Beijing Food",
+    "nameTh": "จื่อกวงหยวน เป็ดย่างปักกิ่ง",
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร",
+      "เป็ดปักกิ่ง"
+    ],
+    "description": "อาหารปักกิ่งและเป็ดย่างตามต้นฉบับ",
+    "verification": "ส่งลิงก์ Amap มาพร้อมชื่อสาขา แต่ Cloud เข้าไม่ถึง จึงยังยืนยันปลายทางไม่ได้",
+    "links": [
+      {
+        "label": "เปิด Amap จากต้นฉบับ · รอยืนยันพิกัด",
+        "url": "https://surl.amap.com/eXNxqbMhhfB",
+        "type": "website"
+      }
+    ]
+  },
+  {
+    "id": "restaurant-014",
+    "nameZh": null,
+    "branch": null,
+    "zone": "Tianjin",
+    "area": null,
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 3 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Yurian Tea House",
+    "nameTh": "ยูเรียน ทีเฮาส์",
+    "aliases": [
+      "ยูเรียน",
+      "ยูเรียน ร้านชา"
+    ],
+    "category": "เครื่องดื่ม",
+    "cuisine": [
+      "เครื่องดื่ม",
+      "ชา"
+    ],
+    "description": "ร้านชาตามต้นฉบับ สาขาในเทียนจินยังไม่ระบุ"
+  },
+  {
+    "id": "restaurant-015",
+    "nameZh": null,
+    "branch": null,
+    "zone": null,
+    "area": null,
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 4 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "More Yogurt",
+    "nameTh": "มอร์ โยเกิร์ต",
+    "aliases": [
+      "มอร์โยเกิร์ต"
+    ],
+    "category": "เครื่องดื่ม",
+    "cuisine": [
+      "เครื่องดื่ม",
+      "โยเกิร์ต"
+    ],
+    "description": "เครื่องดื่มโยเกิร์ตตามต้นฉบับ"
+  },
+  {
+    "id": "restaurant-016",
+    "nameZh": null,
+    "branch": null,
+    "zone": null,
+    "area": null,
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 5 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "HEYTEA Black",
+    "nameTh": "เฮย์ที แบล็ก",
+    "aliases": [
+      "Hey tea Black",
+      "เฮย์ที",
+      "เฮย์ ที"
+    ],
+    "category": "เครื่องดื่ม",
+    "cuisine": [
+      "เครื่องดื่ม"
+    ],
+    "verification": "ชื่อแบรนด์และสาขาที่ตรงกับต้นฉบับยังรอตรวจสอบ"
+  },
+  {
+    "id": "restaurant-017",
+    "nameZh": null,
+    "branch": null,
+    "zone": null,
+    "area": null,
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 6 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Long Time Ago",
+    "nameTh": "ลองไทม์อะโก",
+    "aliases": [
+      "ลอง ไทม์ อะโก"
+    ],
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร"
+    ],
+    "verification": "ชื่อจีน ประเภทอาหารเฉพาะ และสาขายังรอตรวจสอบ"
+  },
+  {
+    "id": "restaurant-018",
+    "nameZh": "紫光园",
+    "branch": null,
+    "zone": "Beijing",
+    "area": "หลายสาขาในปักกิ่ง",
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 7 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Zi Guang Yuan",
+    "nameTh": "จื่อกวงหยวน",
+    "aliases": [
+      "Ziguangyuan"
+    ],
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร"
+    ],
+    "recordType": "chain",
+    "description": "ข้อมูลระดับเครือร้านในปักกิ่งสำหรับเลือกสาขา รายการ Qianmen / Dashilan มีการ์ดของสาขาแยกไว้ในคู่มือ",
+    "verification": "ต้นฉบับระบุหลายสาขา ยังไม่ได้เลือกสาขาหรือพิกัดสำหรับรายการนี้"
+  },
+  {
+    "id": "restaurant-019",
+    "nameZh": "巴奴毛肚火锅",
+    "branch": "Beijing APM · ชั้น 6 ตามต้นฉบับ",
+    "zone": "Beijing",
+    "area": "Wangfujing / Jinyu Hutong",
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 8 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Banu Hotpot",
+    "nameTh": "บานู หม้อไฟ",
+    "aliases": [
+      "ปาหนู",
+      "บานู ฮอตพอต"
+    ],
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร",
+      "Hotpot",
+      "หม่าล่า"
+    ],
+    "description": "หม้อไฟหม่าล่าตามต้นฉบับ",
+    "verification": "ข้อมูลเวลาเปิดในต้นฉบับขัดกัน เวลาเปิดจริงยังรอตรวจสอบ"
+  },
+  {
+    "id": "restaurant-020",
+    "nameZh": "南城香",
+    "branch": null,
+    "zone": "Beijing",
+    "area": "หลายสาขาในปักกิ่ง",
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 9 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Nanchengxiang",
+    "nameTh": "ร้านลุงแว่น",
+    "aliases": [
+      "หนานเฉิงเซียง",
+      "ลุงแว่น"
+    ],
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร",
+      "อาหารจีนท้องถิ่น"
+    ],
+    "recordType": "chain",
+    "description": "ร้านอาหารท้องถิ่นจีนที่มีหลายสาขาในปักกิ่งตามต้นฉบับ"
+  },
+  {
+    "id": "restaurant-021",
+    "nameZh": null,
+    "branch": null,
+    "zone": null,
+    "area": null,
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 10 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Pecking chamber",
+    "aliases": [
+      "Peking Chamber"
+    ],
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร"
+    ],
+    "pendingPublication": true,
+    "verification": "Pecking chamber เป็นตัวสะกดจากต้นฉบับ Peking Chamber เป็นชื่อที่ต้องตรวจสอบ ยืนยันชื่อจริง ประเภทร้าน และที่อยู่ก่อนแสดง"
+  },
+  {
+    "id": "restaurant-022",
+    "nameZh": "火炉火",
+    "branch": "Beijing APM",
+    "zone": "Beijing",
+    "area": "Wangfujing / Jinyu Hutong",
+    "directions": "ตามต้นฉบับ ใช้สถานี Jinyu Hutong ทางออก B ที่เชื่อมห้าง แล้วขึ้นชั้น 6",
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 11 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Huoluhuo",
+    "nameTh": "หั่วหลูหั่ว",
+    "aliases": [
+      "HUOLUHUO",
+      "ฮั่วหลูฮั่ว"
+    ],
+    "category": "บุฟเฟต์",
+    "cuisine": [
+      "บุฟเฟต์"
+    ],
+    "metroStation": "Wangfujing / Jinyu Hutong",
+    "verification": "มีข้อมูลขัดกันว่าสาขา APM อาจปิดแล้ว สถานะปัจจุบันยังรอตรวจสอบก่อนเดินทาง"
+  },
+  {
+    "id": "restaurant-023",
+    "nameZh": null,
+    "branch": null,
+    "zone": "Beijing",
+    "area": "Wangfujing / Jinyu Hutong",
+    "directions": "ต้นฉบับระบุให้เดินผ่านจุดอ้างอิง Peking Chamber ย่าน Wangfujing ตำแหน่งจริงยังรอตรวจสอบ",
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 12 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Yeduoduo — Wangfujing",
+    "nameTh": "เย่ตัวตัว เป็ดปักกิ่ง หวังฝูจิ่ง",
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร",
+      "เป็ดปักกิ่ง"
+    ],
+    "pendingPublication": true,
+    "possibleDuplicateOf": "restaurant-012",
+    "verification": "รอยืนยันว่านี่เป็นสาขาเดียวกับแถว Jinyu Hutong หรือเป็นอีกสาขา"
+  },
+  {
+    "id": "restaurant-024",
+    "nameZh": "山里屯·稻草烤肉",
+    "branch": null,
+    "zone": "Beijing",
+    "area": "Sanlitun",
+    "directions": "ตามต้นฉบับ ใช้รถไฟใต้ดินสาย 3 ลง Tuanjiehu ทางออก H",
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 13 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Shan Li Tunli Daocao",
+    "nameTh": "ซานหลี่ถุน เต้าเฉ่า ปิ้งย่าง",
+    "aliases": [
+      "ซานหลี่ถุน",
+      "เต้าเฉ่า"
+    ],
+    "category": "บุฟเฟต์",
+    "cuisine": [
+      "BBQ & Grill"
+    ],
+    "metroStation": "Tuanjiehu (团结湖), Exit H",
+    "verification": "ชื่อจีนใช้ตามต้นฉบับ ตัวอักษรบนป้ายร้านและรูปแบบบุฟเฟต์หรือสั่งตามเมนูยังรอตรวจสอบ"
+  },
+  {
+    "id": "restaurant-025",
+    "nameZh": null,
+    "branch": null,
+    "zone": "Beijing",
+    "area": "Sanlitun",
+    "directions": null,
+    "price": null,
+    "hours": null,
+    "status": "Unverified",
+    "sourceReference": "Google Sheets · รายการ 14 ตามรายละเอียดที่ผู้เดินทางส่งมา",
+    "name": "Hotpot Factory",
+    "nameTh": "ฮอตพอต แฟกทอรี",
+    "aliases": [
+      "ฮอตพอตแฟกทอรี",
+      "ฮอตพอต แฟคทอรี่"
+    ],
+    "category": "อาหาร",
+    "cuisine": [
+      "อาหาร",
+      "Hotpot"
+    ],
+    "verification": "ชื่อจีนและตำแหน่งสาขาที่แน่นอนยังรอตรวจสอบ"
   }
 ];
